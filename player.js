@@ -157,16 +157,75 @@ function frame(now){
 }
 requestAnimationFrame(frame)
 for(const y of [22,32,54,70,59,44,49,35,19,26])$('eq').innerHTML+='<b style="--y:'+y+'%"></b>'
-const gallery=['Red 218','Silver VU','Blue OEL','CD DSP','MDA-7755J','Twin Pulse','JDM Arc','Triple Dial','CarPlay','Android Auto','Amber Tape','Night Drive','Prism DSP','Touring LCD','Studio 11','Studio BBE']
+const gallery=[
+  ['Red 218','red-218','red-218'],
+  ['Silver VU','silver-vu','silver-vu'],
+  ['Blue OEL','blue-oel','blue-oel'],
+  ['CD DSP','cd-dsp','cd-dsp'],
+  ['MDA-7755J','mda-7755j','mda-7755j'],
+  ['Twin Pulse','twin-pulse','twin-pulse'],
+  ['JDM Arc','jdm-arc','jdm-arc'],
+  ['Triple Dial','triple-dial','triple-dial'],
+  ['CarPlay','carplay','carplay'],
+  ['Android Auto','android-auto','android-auto'],
+  ['Amber Tape','amber','Amber'],
+  ['Night Drive','night','Night'],
+  ['Prism DSP','prism','Prism'],
+  ['Touring LCD','touring','Touring'],
+  ['Studio 11','studio','Studio'],
+  ['Studio BBE','studiobbe','StudioBBE']
+]
 let current=0
 function show(i){
- current=(i+gallery.length)%gallery.length;const name=gallery[current],pic=$('preview')
- pic.src='docs/screenshots/'+(['Amber','Night','Prism','Touring','Studio','StudioBBE'][current-10] || name.toLowerCase().replaceAll(' ','-'))+'.png';pic.alt=name
- if(!reduce.matches)pic.animate([{opacity:.3,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:430})
+ current=(i+gallery.length)%gallery.length
+ const [name,slug,original]=gallery[current]
+ const stage=$('stage')
+ const pic=new Image()
+ pic.id='preview'
+ pic.alt=name
+ pic.decoding='async'
+ pic.fetchPriority='high'
+ stage.textContent='Loading '+name+'…'
+ stage.setAttribute('aria-busy','true')
+ stage.append(pic)
+ pic.hidden=true
+ pic.onload=()=>{
+  if(pic.parentNode!==stage)return
+  stage.replaceChildren(pic)
+  stage.setAttribute('aria-busy','false')
+  pic.hidden=false
+  if(!reduce.matches)pic.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:230})
+ }
+ pic.onerror=()=>{
+  if(pic.parentNode!==stage)return
+  pic.onerror=()=>{
+   if(pic.parentNode!==stage)return
+   stage.setAttribute('aria-busy','false')
+   const retry=document.createElement('button')
+   retry.textContent='Retry '+name+' preview'
+   retry.onclick=()=>show(current)
+   stage.replaceChildren(retry)
+  }
+  pic.src='docs/screenshots/'+original+'.png'
+ }
+ pic.src='decks/'+slug+'.webp'
  $('model').textContent=name+'  ·  '+(current+1)+' / '+gallery.length
- Array.from($('picks').children).forEach((b,j)=>b.classList.toggle('active',j===current))
+ Array.from($('picks').children).forEach((b,j)=>{
+  b.classList.toggle('active',j===current)
+  b.setAttribute('aria-pressed',String(j===current))
+ })
 }
-gallery.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);$('picks').append(b)})
+gallery.forEach(([name,slug,original],i)=>{
+ const b=document.createElement('button')
+ const thumb=new Image()
+ thumb.alt=''
+ thumb.loading='lazy'
+ thumb.onerror=()=>{thumb.onerror=null;thumb.src='docs/screenshots/'+original+'.png'}
+ thumb.src='decks/'+slug+'.webp'
+ b.append(thumb,name)
+ b.onclick=()=>show(i)
+ $('picks').append(b)
+})
 $('back').onclick=()=>show(current-1);$('forward').onclick=()=>show(current+1);show(0)
 
 if(!reduce.matches){

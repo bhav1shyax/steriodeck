@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg"><title>Steriodeck — A car stereo for Windows</title>
 <meta name="description" content="Play a Silver VU stereo in your browser, explore sixteen deck designs and download Steriodeck for Windows. Crafted by bhav1sxhya.">
-<meta name="theme-color" content="#07090d"><link rel="stylesheet" href="style.css"><script defer src="player.js"></script>
+<meta name="theme-color" content="#07090d"><link rel="stylesheet" href="style.css?v=gallery2"><script defer src="player.js?v=gallery2"></script>
 </head><body>
 <header><a href="#" aria-label="Steriodeck home"><img src="logo.svg" alt="Steriodeck"></a>
 <nav><a href="#demo">Live demo</a><a href="#features">Features</a><a href="#decks">Decks</a><a href="#download">Download</a></nav>
@@ -17,7 +17,7 @@
 <div id="demo">
 <canvas id="wave" aria-hidden="true"></canvas>
 <div class="deck">
-<img src="docs/screenshots/silver-vu.png" draggable="false" alt="Silver VU stereo with rotary volume and twin meters">
+<img src="decks/silver-vu.webp" draggable="false" alt="Silver VU stereo with rotary volume and twin meters">
 <canvas width="720" height="178" id="lcd"></canvas>
 <div id="knob" tabindex="0" role="slider" aria-label="Demo volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" title="Drag up or down, scroll, or click to mute"></div>
 </div>
@@ -32,7 +32,7 @@
 <article><div class="rings"><svg width="28" viewBox="0 0 24 32" stroke="#8bccff" stroke-width="2.5" fill="none"><path d="M3 7L20 24L12 30V2L20 8L3 25"/></svg></div><h3>Bluetooth &amp; local music</h3><p>Choose your headphones, open a folder with F1 and browse a queue with embedded artwork and track details.</p></article></div>
 </section>
 <section id="decks" class="block"><div class="tag">02 &nbsp; / &nbsp; DECK GALLERY</div><h2>Sixteen faces. One player.</h2>
-<div class="gallery"><button aria-label="Previous deck" id="back">←</button><img id="preview" loading="lazy" alt="Red 218" src="docs/screenshots/red-218.png"><button aria-label="Next deck" id="forward">→</button></div>
+<div class="gallery"><button aria-label="Previous deck" id="back">←</button><div id="stage"></div><button aria-label="Next deck" id="forward">→</button></div>
 <h3 id="model" aria-live="polite"></h3><div id="picks"></div><p>Switch decks without interrupting a track. The CarPlay and Android Auto layouts are desktop simulations.</p></section>
 <section class="block" id="download"><div class="tag">03 &nbsp; / &nbsp; DOWNLOAD</div><h2>Put it on your desktop.</h2>
 <p>Windows 10 version 1809 or later with .NET Framework 4.8 or newer.</p>
