@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg"><title>Steriodeck — A car stereo for Windows</title>
+<meta name="description" content="Play a Silver VU stereo in your browser, explore sixteen deck designs and download Steriodeck for Windows. Crafted by bhav1sxhya.">
+<meta name="theme-color" content="#07090d"><link rel="stylesheet" href="style.css"><script defer src="player.js"></script>
+</head><body>
+<header><a href="#" aria-label="Steriodeck home"><img src="logo.svg" alt="Steriodeck"></a>
+<nav><a href="#demo">Live demo</a><a href="#features">Features</a><a href="#decks">Decks</a><a href="#download">Download</a></nav>
+<a class="git" href="https://github.com/bhav1shyax/steriodeck"><svg viewBox="0 0 24 24" width="19" fill="currentColor"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.7-1.4-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.2 4.5 18.2 5 18.2 5c.6 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0"/></svg>GitHub ↗</a></header>
+<main>
+<section class="hero">
+<div class="tag"><i></i> VERSION 0.7.1 &nbsp; / &nbsp; WINDOWS</div>
+<h1><img src="logo.svg" alt="Steriodeck"></h1>
+<p>The feel of a car stereo. Right on your desktop.</p>
+<div class="actions"><a href="#download" class="primary"><svg width="17" viewBox="0 0 20 20" fill="currentColor"><path d="M0 2L9 1V9H0ZM11 1L20 0V9H11ZM0 11H9V19L0 18ZM11 11H20V20L11 19Z"/></svg>Download for Windows</a><button id="play">▶　Play live demo</button></div>
+<div id="demo">
+<canvas id="wave" aria-hidden="true"></canvas>
+<div class="deck">
+<img src="docs/screenshots/silver-vu.png" draggable="false" alt="Silver VU stereo with rotary volume and twin meters">
+<canvas width="720" height="178" id="lcd"></canvas>
+<div id="knob" tabindex="0" role="slider" aria-label="Demo volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" title="Drag up or down, scroll, or click to mute"></div>
+</div>
+<div class="strip"><span><i></i> SILVER VU</span><button id="prev" aria-label="Previous demo track">◀◀</button><button id="song"></button><button id="next" aria-label="Next demo track">▶▶</button><button id="load">＋ Your audio</button></div>
+<input hidden type="file" accept="audio/*" id="file">
+<small id="hint" aria-live="polite">Try the volume knob or press DISP to change the meters. Your audio stays on this device.</small>
+</div></section>
+<section id="features" class="block">
+<div class="tag">01 &nbsp; / &nbsp; FEATURES</div><h2>See what you hear.</h2>
+<div class="grid"><article><canvas id="bars" width="400" height="116"></canvas><h3>Live visualizers</h3><p>Watch twin needles, a peak-hold spectrum or a waveform follow the sound playing on Windows.</p></article>
+<article><div id="eq"></div><h3>Ten-band equalizer</h3><p>Shape local tracks with bass boost, balance and saved presets. Route other apps through a separate audio endpoint for system EQ.</p></article>
+<article><div class="rings"><svg width="28" viewBox="0 0 24 32" stroke="#8bccff" stroke-width="2.5" fill="none"><path d="M3 7L20 24L12 30V2L20 8L3 25"/></svg></div><h3>Bluetooth &amp; local music</h3><p>Choose your headphones, open a folder with F1 and browse a queue with embedded artwork and track details.</p></article></div>
+</section>
+<section id="decks" class="block"><div class="tag">02 &nbsp; / &nbsp; DECK GALLERY</div><h2>Sixteen faces. One player.</h2>
+<div class="gallery"><button aria-label="Previous deck" id="back">←</button><img id="preview" loading="lazy" alt="Red 218" src="docs/screenshots/red-218.png"><button aria-label="Next deck" id="forward">→</button></div>
+<h3 id="model" aria-live="polite"></h3><div id="picks"></div><p>Switch decks without interrupting a track. The CarPlay and Android Auto layouts are desktop simulations.</p></section>
+<section class="block" id="download"><div class="tag">03 &nbsp; / &nbsp; DOWNLOAD</div><h2>Put it on your desktop.</h2>
+<p>Windows 10 version 1809 or later with .NET Framework 4.8 or newer.</p>
+<div class="actions"><a class="primary" href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-Setup-x64.exe">↓　64-bit Windows</a><a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-Setup-x86.exe">↓　32-bit Windows</a></div>
+<p>Choose 64-bit for most PCs. Check Settings → System → About for your system type.</p>
+<small><a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-source.zip">Source ZIP</a> · <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck.cer" download>Self-signed verification certificate</a></small><small>Unsigned installers · <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/bhav1shyax/steriodeck/releases/tag/v0.7.1">Release notes</a></small></section>
+</main><footer><img src="logo.svg" alt="Steriodeck">Crafted by bhav1sxhya</footer></body></html>
+

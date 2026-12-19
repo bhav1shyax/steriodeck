@@ -1,0 +1,5 @@
+{
+  "framework": null,
+  "buildCommand": "mkdir -p public/docs && cp index.html style.css player.js logo.svg icon.svg public/ && cp -r docs/screenshots public/docs/",
+  "outputDirectory": "public"
+}
