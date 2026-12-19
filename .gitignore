@@ -1,0 +1,7 @@
+/native/packages/
+/native/bin/
+/dist/
+.env*
+.vercel/
+*.pfx
+*.key

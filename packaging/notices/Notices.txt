@@ -1,0 +1,20 @@
+Steriodeck 0.7.1
+Crafted by bhav1sxhya
+
+NAudio 2.2.1  |  Mark Heath  |  MIT
+https://github.com/naudio/NAudio
+See NAudio.txt.
+
+Rajdhani SemiBold  |  Indian Type Foundry  |  SIL OFL 1.1
+See Rajdhani.txt.
+
+TagLibSharp 2.3.0  |  Brian Nickel, Gabriel Burt, Stephen Shaw and contributors
+https://github.com/mono/taglib-sharp
+Distributed unmodified as a separate replaceable library under LGPL 2.1.
+Source for the library: https://github.com/mono/taglib-sharp/releases/tag/TaglibSharp-2.3.0.0
+See TagLibSharp.txt. Users may replace the library with a compatible modified version
+and reverse engineer the application to debug their modifications to that library.
+
+Dashboard names describe simulations. Steriodeck is independent of vehicle,
+device and streaming service manufacturers.
+

@@ -1,5 +1,5 @@
 <h1 align="center">Steriodeck</h1>
-<p align="center"><strong>A car stereo for your Windows desktop</strong><br>Crafted by <strong>bhav1shya</strong></p>
+<p align="center"><strong>A car stereo for your Windows desktop</strong><br>Crafted by <strong>bhav1sxhya</strong></p>
 
 ![Silver VU receiver with a brushed metal encoder, blue backlighting and twin illuminated needle meters](docs/screenshots/silver-vu.png)
 
@@ -7,22 +7,45 @@
   <a href="#classic">Classic</a> · <a href="#motor">Motor</a> · <a href="#horizon">Horizon</a> · <a href="#sound-and-queue">Sound and queue</a> · <a href="#controls">Controls</a>
 </p>
 
-Watch the needles move with your music, unfold a second screen, or put the album cover front and center. Steriodeck gives you **ten faceplates across three deck families**. Switch between them and your track, queue, and playback position stay with you.
+Watch the needles move with your music, unfold a second screen, or put the album cover front and center. Steriodeck gives you **sixteen selectable designs**. Switch between them and your track, queue, and playback position stay with you.
 
 ## Download Steriodeck for Windows
 
 | Windows edition | Installer |
 | --- | --- |
-| Windows 11 or Windows 10 on a 64-bit Intel or AMD PC | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.6.0/Steriodeck-0.6.0-Setup-x64.exe)** |
-| Windows 10 on a 32-bit PC | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.6.0/Steriodeck-0.6.0-Setup-x86.exe)** |
+| Windows 11 or Windows 10 on a 64-bit Intel or AMD PC | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-Setup-x64.exe)** |
+| Windows 10 on a 32-bit PC | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-Setup-x86.exe)** |
 
 Check **Settings → System → About → System type** if you’re unsure. Steriodeck requires Windows 10 version 1809 or later and [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) or later.
 
-The installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.6.0/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
+The installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
 
-**First listen** · Start music in a Windows player or press **F1** to choose a folder. Hover over the bezel to change decks. Press **Esc** for the equalizer and queue.
+**First listen** · Start music in a Windows player or press **F1** to choose a folder. Press **F10** and choose **Decks**. Press **Esc** for the equalizer and queue.
 
-[Release notes](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.6.0) · [Bluetooth and system EQ](#bluetooth-headphones-and-system-eq) · [Keyboard shortcuts](#controls)
+[Release notes](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.7.1) · [Bluetooth and system EQ](#bluetooth-headphones-and-system-eq) · [Keyboard shortcuts](#controls)
+
+## New in 0.7.1
+
+| Amber Tape | Night Drive |
+| --- | --- |
+| ![Amber cassette with a segmented clock](docs/screenshots/Amber.png) | ![Night Drive with blue keys and a matrix display](docs/screenshots/Night.png) |
+| Press the cassette door for playback. | Change the analyzer with DISP. |
+| **Prism DSP** | **Touring LCD** |
+| ![Prism with mirrored spectrum](docs/screenshots/Prism.png) | ![Touring with two live displays](docs/screenshots/Touring.png) |
+| Watch the mirrored spectrum or switch to waveform view. | Press VIEW to cycle between the receiver and two simulated dashboards. |
+| **Studio 11** | **Studio BBE** |
+| ![Studio 11](docs/screenshots/Studio.png) | ![Studio BBE](docs/screenshots/StudioBBE.png) |
+| Tap a preset or drag the EQ bands. | Use the dedicated stage and preset keys. |
+
+### Source and verification
+
+[Source ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-source.zip) · [Windows build guide](packaging/GUIDE.md) · [MIT license](LICENSE) · [Third-party notices](packaging/notices/)
+
+The MIT license covers the original application code. Fonts, artwork, trademarks and dependencies retain their respective rights.
+
+The [release](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.7.1) includes a self-signed public certificate, a detached signature and a PowerShell verifier. Download all eight assets into one folder. Check the SHA-256 fingerprint of Steriodeck.cer against the value below, review Verify.ps1 and run it from that folder. The script checks the manifest signature and file hashes. There is no need to install the certificate. Windows publisher identity remains unverified.
+
+    D6D3C528C4BE823ED99246CF9CA58E21313EF9D9156EBE373EE50D93CD6392B1
 
 ## Classic
 
@@ -108,7 +131,7 @@ Both dashboards are desktop simulations. Music comes from Windows or your local 
 
 ## Sound and queue
 
-Press the volume knob or **Esc** to reveal the rack. Select a track on the right and shape its sound on the left.
+Press **Esc** outside a menu to reveal the rack. Select a track on the right and shape its sound on the left.
 
 - **Windows audio** follows the default playback output. The meters respond to everything you hear. Track details, artwork, seeking, and transport depend on the active media app. With several apps playing, the meters can reflect more than the displayed track.
 - **Local music** includes nested folders, embedded tags, and cover art. Scroll the queue and select any track to play it.
@@ -117,17 +140,17 @@ Press the volume knob or **Esc** to reveal the rack. Select a track on the right
 
 ### Bluetooth headphones and system EQ
 
-- **Local songs** · Right-click the deck and choose **Audio devices → your headphones**. Load a folder with **F1** and open the equalizer with **Esc**. The device menu also links to Windows Bluetooth settings for pairing or reconnecting.
-- **Music from Windows apps** · In **Windows volume mixer**, send the music app to a separate render endpoint, preferably a virtual audio cable. In Steriodeck choose **System EQ output → your headphones → From → that same endpoint**. The rack shows **SYSTEM EQ** when the route is active. Choose **Off** to stop monitoring.
+- **Local songs** · Right-click the deck and choose **Output → your headphones**. Load a folder with **F1** and open the equalizer with **Esc**. Pair or reconnect in Windows Bluetooth settings.
+- **Music from Windows apps** · In **Windows volume mixer**, send the music app to a separate render endpoint, preferably a virtual audio cable. Select that endpoint under **Input** and your headphones under **System EQ**. Look for **EQ LIVE**.
 - **Why two devices?** · Sending the processed signal back to its own input creates feedback. A physical input endpoint can also play the original audio. A virtual endpoint keeps that dry signal out of the room. Selecting headphones alone does not filter other apps already playing directly on them.
 
 ## Controls
 
-Drag the bezel to move the frameless receiver. Drag any edge or corner to scale the whole deck proportionally. Right-click for **75%, 100%, 125%, or 150%** sizing and **Always on top**. Steriodeck remembers the window size and position.
+Drag the bezel to move the frameless receiver. Drag any edge or corner to scale the whole deck proportionally. Open **Settings** for **75%, 100%, 125%, or 150%** sizing and **Always on top**. Steriodeck remembers the window size and position.
 
 | Action | Control |
 | --- | --- |
-| Choose a faceplate | Hover over the top edge for **Deck Selector**, or right-click |
+| Choose a faceplate | **F10** → **Decks**, or right-click |
 | Switch to Classic, Motor, or Horizon | **1** · **2** · **3** |
 | Change source | **SRC** or **S** |
 | Open a music folder | **F1** |
@@ -135,7 +158,7 @@ Drag the bezel to move the frameless receiver. Drag any edge or corner to scale 
 | Previous or next track | **←** · **→** |
 | Adjust Windows volume | Drag or scroll the volume knob, or press **↑** · **↓** |
 | Mute the player | **M** |
-| Show or hide the rack | Press the volume knob or **Esc** |
+| Show or hide the rack | Press **Esc** outside a menu |
 | Move between controls and activate one | **Tab** then **Enter** |
 | Restore the receiver | Double-click its tray icon |
 
@@ -143,6 +166,6 @@ Drag the bezel to move the frameless receiver. Drag any edge or corner to scale 
 
 *Screenshots show the native interface with demonstration media. The track details and artwork illustrate the player’s media display.*
 
-<p align="center"><strong>Steriodeck</strong> · Crafted by <strong>bhav1shya</strong></p>
+<p align="center"><strong>Steriodeck</strong> · Crafted by <strong>bhav1sxhya</strong></p>
 
 

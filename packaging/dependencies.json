@@ -1,0 +1,56 @@
+[
+  {
+    "name": "naudio.asio",
+    "id": "naudio.asio",
+    "version": "2.2.1",
+    "hash": "AAE0C06C2559FBF56BD4B4F4A5CB9AEEF158E35C7B536699E4E6B8012A683577"
+  },
+  {
+    "name": "naudio.core",
+    "id": "naudio.core",
+    "version": "2.2.1",
+    "hash": "794645DBFD30E4880663D52D9D9224D55C301FA54228FF623C95D572C7887347"
+  },
+  {
+    "name": "naudio.midi",
+    "id": "naudio.midi",
+    "version": "2.2.1",
+    "hash": "763D8FB1C12A3AC1203940C33B86BCED220212BC1808BC2EA4FD38A1C1C7709A"
+  },
+  {
+    "name": "naudio.wasapi",
+    "id": "naudio.wasapi",
+    "version": "2.2.1",
+    "hash": "C8396B8DBAB86A2619EDFD9158BEAF18C21CB86677099B5594950FD8651B9D1A"
+  },
+  {
+    "name": "naudio.winforms",
+    "id": "naudio.winforms",
+    "version": "2.2.1",
+    "hash": "54EBC435672272CA29DC86689A12E39C3FDE7446D3EE5282D7D73F39493F98C0"
+  },
+  {
+    "name": "naudio.winmm",
+    "id": "naudio.winmm",
+    "version": "2.2.1",
+    "hash": "48DA978D715F219489C050EE8C32C64F80FF73718EBA237EBCBC636BA5902BE3"
+  },
+  {
+    "name": "naudio",
+    "id": "naudio",
+    "version": "2.2.1",
+    "hash": "D1402CD555B1FA6A2B5EB6DC25139F0DBA0AED72E4B033F791D3759CE2ADE958"
+  },
+  {
+    "name": "taglibsharp",
+    "id": "taglibsharp",
+    "version": "2.3.0",
+    "hash": "3C3F5B55988F69E0BC84DC760FEB8351FEF4D5C09A322D88462E683D334DFBFC"
+  },
+  {
+    "name": "win",
+    "id": "microsoft.windows.sdk.cpp",
+    "version": "10.0.22621.755",
+    "hash": "C3D1DDFFCBDE4A02EAFC21281B95F47FC92940DDDA67CBB67E3C7AE18B3136BC"
+  }
+]
