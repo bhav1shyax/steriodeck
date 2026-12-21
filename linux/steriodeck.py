@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Steriodeck Linux player."""
+import json
 import os
 import queue
 import random
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -32,15 +34,90 @@ def clock(seconds):
     m,s = divmod(int(seconds),60)
     return f'{m:02}:{s:02}'
 
+def pactl(*args):
+    try:
+        return subprocess.check_output(['pactl',*args],timeout=3,stderr=subprocess.DEVNULL).decode(errors='replace')
+    except (OSError,subprocess.SubprocessError):
+        return ''
+
+def listing(kind):
+    try:
+        return json.loads(pactl('-f','json','list',kind) or '[]')
+    except ValueError:
+        return []
+
+def playing():
+    """Playback streams of other apps as (stream id, sink id, app name, process id)."""
+    clients={str(c.get('index')):c.get('properties',{}) for c in listing('clients')}
+    found=[]
+    for row in listing('sink-inputs'):
+        props={**clients.get(str(row.get('client')),{}),**row.get('properties',{})}
+        pid=props.get('application.process.id') or ''
+        if pid==str(os.getpid()):continue
+        name=props.get('application.name') or props.get('node.name') or props.get('media.name') or 'Stream'
+        found.append((row.get('index'),row.get('sink'),name,int(pid) if pid.isdigit() else 0))
+    return found
+
+def inputs():
+    """Capture devices as (source name, description), without output monitors."""
+    return [(row['name'],row.get('description') or row['name']) for row in listing('sources')
+            if row.get('name') and row.get('properties',{}).get('device.class')!='monitor' and not row['name'].endswith('.monitor')]
+
+def sweep():
+    """Remove capture sinks left behind by an earlier run."""
+    for row in pactl('list','short','modules').splitlines():
+        if 'sink_name=steriodeck_' in row:pactl('unload-module',row.split('\t')[0])
+
+def bus(*args):
+    try:
+        return json.loads(subprocess.check_output(['busctl','--user','--json=short','--timeout=1','call',*args],
+                                                  timeout=3,stderr=subprocess.DEVNULL))['data']
+    except (OSError,subprocess.SubprocessError,ValueError,KeyError,TypeError):
+        return None
+
+def ancestors(pid):
+    """A process id with those of its parents."""
+    found=set()
+    while pid>1 and pid not in found:
+        found.add(pid)
+        try:pid=int(Path(f'/proc/{pid}/stat').read_text().rsplit(')',1)[1].split()[1])
+        except (OSError,ValueError,IndexError):break
+    return found
+
+def nowPlaying(app,pids):
+    """Title and artist from the media player (MPRIS) an app publishes, such as a browser's playing tab."""
+    family=set().union(*map(ancestors,pids)) if pids else set()
+    daemon=('org.freedesktop.DBus','/org/freedesktop/DBus','org.freedesktop.DBus')
+    player=('/org/mpris/MediaPlayer2','org.freedesktop.DBus.Properties')
+    best=None
+    try:
+        for name in (bus(*daemon,'ListNames') or [[]])[0]:
+            if not name.startswith('org.mpris.MediaPlayer2.'):continue
+            owner=bus(*daemon,'GetConnectionUnixProcessID','s',name)
+            if not (owner and owner[0] in family):
+                identity=bus(name,*player,'Get','ss','org.mpris.MediaPlayer2','Identity')
+                if app.lower() not in (name+' '+str(identity[0]['data'] if identity else '')).lower():continue
+            state=(bus(name,*player,'GetAll','s','org.mpris.MediaPlayer2.Player') or [{}])[0]
+            tags=state.get('Metadata',{}).get('data',{})
+            title=str(tags.get('xesam:title',{}).get('data','')).strip()
+            artist=', '.join(map(str,tags.get('xesam:artist',{}).get('data',[]))).strip()
+            active=state.get('PlaybackStatus',{}).get('data')=='Playing'
+            if title and (active or not best):best=(title,artist)
+            if title and active:break
+    except (AttributeError,TypeError,IndexError,KeyError):
+        pass
+    return best
+
 class Stream:
-    def __init__(self,path,offset,filters):
-        self.chunks = queue.Queue(14)
+    def __init__(self,path,offset,filters,label=None):
+        self.live = label is not None
+        self.chunks = queue.Queue(4 if self.live else 14)
         self.cancel = threading.Event()
         self.offset = offset
         self.error = ''
         self.duration = 0
-        self.title = path.stem
-        self.artist = path.suffix[1:].upper()
+        self.title = label if self.live else path.stem
+        self.artist = 'LIVE INPUT' if self.live else path.suffix[1:].upper()
         self.job = None
         threading.Thread(target=self.decode,args=(path,filters),daemon=True).start()
 
@@ -52,29 +129,37 @@ class Stream:
     def send(self,chunk):
         while not self.cancel.is_set():
             try:
-                self.chunks.put(chunk,timeout=.1)
+                self.chunks.put(chunk,timeout=.01 if self.live else .1)
                 return
             except queue.Full:
-                pass
+                if self.live:
+                    try:self.chunks.get_nowait()
+                    except queue.Empty:pass
 
     def decode(self,path,filters):
         try:
-            cmd=['ffmpeg','-nostdin','-v','error','-ss',str(self.offset),'-protocol_whitelist','file',
-                 '-i',str(path),'-map','0:a:0','-vn','-ac','2','-ar','48000','-af',filters,
-                 '-f','s16le','pipe:1']
+            if self.live:
+                source=['-fflags','nobuffer','-f','pulse','-name','Steriodeck','-stream_name','Live input',
+                        '-fragment_size','4096','-i',path]
+                failure='Input unavailable'
+            else:
+                source=['-ss',str(self.offset),'-protocol_whitelist','file','-i',str(path),'-map','0:a:0','-vn']
+                failure='Decoder unavailable • '+path.suffix[1:].upper()
+            cmd=['ffmpeg','-nostdin','-v','error',*source,'-ac','2','-ar','48000','-af',filters,
+                 '-flush_packets','1','-f','s16le','pipe:1']
             with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as job:
                 self.job=job
                 if self.cancel.is_set():
                     job.terminate()
                     return
-                threading.Thread(target=self.metadata,args=(path,),daemon=True).start()
+                if not self.live:threading.Thread(target=self.metadata,args=(path,),daemon=True).start()
                 while not self.cancel.is_set():
                     chunk=job.stdout.read(8192)
                     if not chunk:
                         break
                     self.send(chunk)
                 if job.wait() and not self.cancel.is_set():
-                    self.error='Decoder unavailable • '+path.suffix[1:].upper()
+                    self.error=failure
         except OSError:
             self.error='Install FFmpeg'
         finally:
@@ -114,7 +199,7 @@ class Receiver(QWidget):
         self.muted=self.paused=self.repeat=self.shuffle=False
         self.queue=[]
         self.index=self.view=0
-        self.stream=self.sink=self.press=None
+        self.stream=self.sink=self.press=self.live=None
         self.pending=b''
         self.done=False
         self.until=0
@@ -180,11 +265,65 @@ class Receiver(QWidget):
         return self.stream.offset+self.sink.processedUSecs()/1e6 if self.stream else 0
 
     def start(self,index,offset=0):
+        self.endLive()
         if not self.queue:
             self.openFiles()
             return
-        self.stop()
         self.index=index%len(self.queue)
+        if self.open():self.stream=Stream(self.queue[self.index],max(0,offset),self.filters())
+
+    def listen(self):
+        if self.open():
+            self.stream=Stream(self.live['source'],0,self.filters(),self.live['label'])
+            self.tag(self.live)
+
+    def tag(self,live):
+        stream=self.stream
+        if stream and stream.live and self.live is live:
+            title,artist=live.get('meta') or (live['label'],'LIVE INPUT')
+            stream.title,stream.artist=title,artist or live['label']
+
+    def capture(self,label,source=None,app=None):
+        """Play a capture device, or another app's audio routed through a private sink."""
+        self.endLive()
+        live={'label':label,'source':source,'app':app,'module':'','sink':None}
+        if app is not None:
+            sweep()
+            name=f'steriodeck_{int(time.time())}'
+            live['module']=pactl('load-module','module-null-sink','sink_name='+name,
+                                 'sink_properties=device.description=Steriodeck-Input').strip()
+            ids=[row.split('\t')[0] for row in pactl('list','short','sinks').splitlines() if row.split('\t')[1:2]==[name]]
+            if not live['module'].isdigit() or not ids:
+                if live['module'].isdigit():pactl('unload-module',live['module'])
+                self.flash('Live input unavailable')
+                return
+            live.update(source=name+'.monitor',sink=int(ids[0]),target=name)
+        self.live=live
+        if app is not None:threading.Thread(target=self.route,args=(live,),daemon=True).start()
+        self.listen()
+
+    def route(self,live):
+        while self.live is live:
+            pids=set()
+            for index,sink,name,pid in playing():
+                if name!=live['app']:continue
+                if pid:pids.add(pid)
+                if sink!=live['sink'] and self.live is live:pactl('move-sink-input',str(index),live['target'])
+            live['meta']=nowPlaying(live['app'],pids)
+            self.tag(live)
+            time.sleep(2)
+
+    def endLive(self):
+        live,self.live=self.live,None
+        if not live:return
+        self.stop()
+        if live['module']:
+            for index,sink,name,pid in playing():
+                if sink==live['sink']:pactl('move-sink-input',str(index),'@DEFAULT_SINK@')
+            pactl('unload-module',live['module'])
+
+    def open(self):
+        self.stop()
         fmt=QAudioFormat()
         fmt.setChannelCount(2)
         fmt.setSampleRate(48000)
@@ -195,10 +334,10 @@ class Receiver(QWidget):
         self.io=self.sink.start()
         if not self.io:
             self.flash('Choose an audio output')
-            return
-        self.stream=Stream(self.queue[self.index],max(0,offset),self.filters())
+            return False
         self.paused=False
         self.until=0
+        return True
 
     def filters(self):
         items=[f'equalizer=f={hz}:t=o:w=1:g={gain}' for hz,gain in zip(HZ,self.eq) if gain]
@@ -209,11 +348,14 @@ class Receiver(QWidget):
     def retune(self):
         if self.stream:
             paused=self.paused
-            self.start(self.index,self.position())
+            if self.live:self.listen()
+            else:self.start(self.index,self.position())
             if paused and self.stream:self.play()
 
     def play(self):
-        if not self.stream:self.start(self.index)
+        if not self.stream:
+            if self.live:self.listen()
+            else:self.start(self.index)
         elif self.paused:
             self.sink.resume()
             self.paused=False
@@ -226,8 +368,9 @@ class Receiver(QWidget):
         if not self.stream or self.paused:return
         if self.done:
             if self.sink.state().name=='IdleState':
-                if self.stream.error:
-                    self.flash(self.stream.error)
+                if self.stream.error or self.live:
+                    self.flash(self.stream.error or 'Input ended')
+                    self.endLive()
                     self.stop()
                 else:self.skip(0 if self.repeat else 1)
             return
@@ -239,6 +382,7 @@ class Receiver(QWidget):
                     self.done=True
                     if self.stream.error:
                         self.flash(self.stream.error)
+                        self.endLive()
                         self.stop()
                     return
                 self.pending=chunk
@@ -265,6 +409,7 @@ class Receiver(QWidget):
         self.flash('MUTE' if self.muted else f'VOL {self.volume:02}')
 
     def skip(self,n):
+        if self.live:return
         i=random.randrange(len(self.queue)) if n and self.shuffle and self.queue else self.index+n
         self.start(i)
 
@@ -314,6 +459,19 @@ class Receiver(QWidget):
         menu=QMenu(self)
         menu.addAction('Open music…',self.openFiles)
         menu.addAction('Open folder…',self.folder)
+        live=menu.addMenu('Live input')
+        if self.live:live.addAction('Stop live input',lambda:(self.endLive(),self.flash('Live input off')))
+        if shutil.which('pactl'):
+            apps=sorted({row[2] for row in playing()})
+            for name in apps:
+                live.addAction(('✓ ' if self.live and self.live['app']==name else '')+name,
+                               lambda checked=False,name=name:self.capture(name,app=name))
+            if not apps:live.addAction('No apps are playing audio').setEnabled(False)
+            live.addSeparator()
+            for source,label in inputs():
+                live.addAction(('✓ ' if self.live and self.live['source']==source else '')+label,
+                               lambda checked=False,source=source,label=label:self.capture(label,source=source))
+        else:live.addAction('Needs pactl (PipeWire or PulseAudio)').setEnabled(False)
         queueMenu=menu.addMenu('Queue')
         for i,item in enumerate(self.queue):
             queueMenu.addAction(item.name,lambda checked=False,i=i:self.start(i))
@@ -467,7 +625,7 @@ class Receiver(QWidget):
             p.fillRect(panel,QColor('#081222'))
             p.setPen(self.tint)
             p.setFont(QFont(self.display,38))
-            p.drawText(panel,ALIGN,'LOCAL')
+            p.drawText(panel,ALIGN,'LIVE' if self.live else 'LOCAL')
         p.setClipRect(self.glass)
         p.fillRect(self.glass,QColor('#040e18'))
         p.translate(self.glass.topLeft())
@@ -530,6 +688,7 @@ class Receiver(QWidget):
         self.update()
 
     def closeEvent(self,e):
+        self.endLive()
         self.stop()
         e.accept()
 
@@ -547,7 +706,9 @@ def main():
         if socket.error().name!='ConnectionRefusedError':return
         QLocalServer.removeServer(identity)
         if not server.listen(identity):return
+    sweep()
     window=Receiver()
+    for number in (signal.SIGINT,signal.SIGTERM):signal.signal(number,lambda *_:app.quit())
     def restore():
         server.nextPendingConnection().deleteLater()
         window.showNormal()
@@ -559,6 +720,7 @@ def main():
     if sys.argv[1:]:window.load(sys.argv[1:])
     window.show()
     app.exec()
+    window.endLive()
     server.close()
 
 if __name__=='__main__':
