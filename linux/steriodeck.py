@@ -85,7 +85,9 @@ def ancestors(pid):
     return found
 
 def nowPlaying(app,pids):
-    """Title and artist from the media player (MPRIS) an app publishes, such as a browser's playing tab."""
+    """Track details from the media player (MPRIS) an app publishes, such as a browser's playing tab.
+
+    Returns (title, artist, length, position, playing) with times in seconds, zero when unknown."""
     family=set().union(*map(ancestors,pids)) if pids else set()
     daemon=('org.freedesktop.DBus','/org/freedesktop/DBus','org.freedesktop.DBus')
     player=('/org/mpris/MediaPlayer2','org.freedesktop.DBus.Properties')
@@ -102,9 +104,10 @@ def nowPlaying(app,pids):
             title=str(tags.get('xesam:title',{}).get('data','')).strip()
             artist=', '.join(map(str,tags.get('xesam:artist',{}).get('data',[]))).strip()
             active=state.get('PlaybackStatus',{}).get('data')=='Playing'
-            if title and (active or not best):best=(title,artist)
+            length,position=[max(0,float(item.get('data') or 0))/1e6 for item in (tags.get('mpris:length',{}),state.get('Position',{}))]
+            if title and (active or not best):best=(title,artist,length,position,active)
             if title and active:break
-    except (AttributeError,TypeError,IndexError,KeyError):
+    except (AttributeError,TypeError,ValueError,IndexError,KeyError):
         pass
     return best
 
@@ -262,6 +265,9 @@ class Receiver(QWidget):
         self.done=False
 
     def position(self):
+        if self.live:
+            base,since,running=self.live['clock']
+            return base+(time.monotonic()-since if running else 0)
         return self.stream.offset+self.sink.processedUSecs()/1e6 if self.stream else 0
 
     def start(self,index,offset=0):
@@ -279,14 +285,18 @@ class Receiver(QWidget):
 
     def tag(self,live):
         stream=self.stream
-        if stream and stream.live and self.live is live:
-            title,artist=live.get('meta') or (live['label'],'LIVE INPUT')
-            stream.title,stream.artist=title,artist or live['label']
+        if not (stream and stream.live and self.live is live):return
+        title,artist,length,position,active=live.get('meta') or (live['label'],'LIVE INPUT',0,0,True)
+        stream.title,stream.artist,stream.duration=title,artist or live['label'],length
+        # The clock follows the source when it reports a position and otherwise restarts with each new title.
+        if position or title!=live.get('title'):live['clock']=(position,time.monotonic(),active)
+        elif active!=live['clock'][2]:live['clock']=(self.position(),time.monotonic(),active)
+        live['title']=title
 
     def capture(self,label,source=None,app=None):
         """Play a capture device, or another app's audio routed through a private sink."""
         self.endLive()
-        live={'label':label,'source':source,'app':app,'module':'','sink':None}
+        live={'label':label,'source':source,'app':app,'module':'','sink':None,'clock':(0,time.monotonic(),True)}
         if app is not None:
             sweep()
             name=f'steriodeck_{int(time.time())}'
@@ -556,7 +566,7 @@ class Receiver(QWidget):
                 return
             dx=(pt.x()-self.glass.x())/self.glass.width()
             dy=(pt.y()-self.glass.y())/self.glass.height()
-            if dy>.85 and self.stream and self.stream.duration:self.start(self.index,self.stream.duration*dx)
+            if dy>.85 and self.stream and self.stream.duration and not self.live:self.start(self.index,self.stream.duration*dx)
             elif dx<.2:self.skip(-1)
             elif dx>.8:self.skip(1)
             else:self.play()
@@ -593,7 +603,7 @@ class Receiver(QWidget):
                 if self.queue:self.start((self.index+min(4,int(y*5)))%len(self.queue))
                 else:self.openFiles()
                 self.page=0
-            elif y>.87 and self.stream and self.stream.duration:self.start(self.index,x*self.stream.duration)
+            elif y>.87 and self.stream and self.stream.duration and not self.live:self.start(self.index,x*self.stream.duration)
             elif x<.33:self.skip(-1)
             elif x>.8:self.skip(1)
             else:self.play()
