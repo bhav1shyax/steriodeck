@@ -2,11 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+#if !LEGACY
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
 using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
 
+#endif
 class Track
 {
     public string Title = "", Artist = "", Album = "", Source = "";
@@ -15,6 +17,19 @@ class Track
     public bool Playing, CanPlay, CanNext, CanPrev, CanSeek;
     public bool Shuffle, Repeat, CanShuffle, CanRepeat;
 }
+#if LEGACY
+class Bridge{
+ public Track Current = new Track{CanNext=true,CanPrev=true,CanPlay=true,Source="System audio"};
+ public string Error="";
+ public bool Select(string name){return false;}
+ public Task Poll(){return Task.FromResult(true);}
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern void keybd_event(byte code,byte scan,uint flags,UIntPtr extra);
+ public Task<bool> Send(string cmd,double fraction){
+ byte key=(byte)(cmd=="Play"?179:cmd=="Next"?176:cmd=="Prev"?177:0);
+ if(key!=0){keybd_event(key,0,0,UIntPtr.Zero);keybd_event(key,0,2,UIntPtr.Zero);}
+ return Task.FromResult(key!=0);}
+}
+#else
 class Bridge
 {
     GlobalSystemMediaTransportControlsSessionManager manager;
@@ -173,3 +188,5 @@ class Bridge
         }
     }
 }
+
+#endif

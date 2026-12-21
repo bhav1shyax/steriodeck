@@ -69,7 +69,7 @@ partial class Shell
             String.Join(",", dsp.Delay),
             String.Join(",", new[] { dsp.Bass, dsp.Loud, dsp.HighPass, dsp.Surround }),
             String.Join(",", new[] { (int)Math.Round(dsp.Balance * 100), (int)Math.Round(dsp.Fader * 100),
-                                     (int)Math.Round(dsp.Width * 100) })
+                                     (int)Math.Round(dsp.Width * 100) }),Widget.ToString(),HeaderHidden.ToString()
         });
     }
     void RestorePreferences()
@@ -83,6 +83,7 @@ partial class Shell
                 return;
             if (p.Length >= 4)
                 Local.DecoderPath = p[3];
+            if(p.Length>=11){bool.TryParse(p[9],out Widget);bool.TryParse(p[10],out HeaderHidden);if(Widget)Topmost=false;}
             int id = int.Parse(p[0]);
             Chime = bool.Parse(p[1]);
             Display = Math.Max(0, Math.Min(2, int.Parse(p[2])));
@@ -423,6 +424,8 @@ partial class Shell
                 () => Browse("Equalizer"));
             break;
         case "Settings":
+            Add(()=> "Desktop widget "+On(Widget),ToggleWidget);
+            Add(()=> "Title bar "+On(!HeaderHidden),ToggleBar);
             Add(() => "Start at login " + On(AutoStart), ToggleStart);
             Add(() => "Boot sound " + On(Chime), () =>
                                                  {

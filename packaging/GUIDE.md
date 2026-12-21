@@ -1,10 +1,19 @@
-# Steriodeck 0.7.1
+# Steriodeck 0.8.0
 
-A Windows stereo receiver by **bhav1sxhya**.
+A desktop stereo receiver by **bhav1sxhya**.
 
-## Try a deck
+## Choose a package
 
-Click **Deck Selector**, right-click the receiver or press **F10**. Select **Decks**, then turn the knob or use the arrows. Press the knob or Enter to confirm. The display also has Back, minus, OK and plus controls. Press Escape to return. Outside a menu, Escape toggles the rack.
+**Windows** · Install x64 or x86 to match your PC. Setup requires .NET Framework 4.8. It selects a compatibility executable for Windows 7 SP1 through Windows 10 before version 1809. This build sends media keys in place of modern Windows session integration. Track details from other apps are unavailable in compatibility mode. Install current Universal C Runtime and TLS 1.2 support on older systems. Native Windows 7 testing is pending.
+
+**Linux beta** · Extract the tar.gz and read README.md inside it. Run sh install.sh from the extracted directory. Requires Python 3.10+, FFmpeg, ffprobe, Qt desktop libraries, PySide6 and NumPy. The launcher can install Python dependencies into a user environment. The Linux player is designed for local music, with 16 skins, simpler displays, queue, EQ, audio output selection and desktop widget mode. Window stacking varies by desktop. No Windows system audio features. Tested offscreen on Windows, awaiting native Linux validation.
+
+## Try a deck on Windows
+
+Use the header arrows or F8 and Shift+F8. Right-click, press SET or F7 for Windows menus. Choose Desktop widget for a compact, bottom-layer window. F9 hides or restores the bar independently. Minimize keeps the taskbar entry. Reopening the app restores the existing instance. Swipe left or right across dashboard and launcher pages. Map dragging and seek controls retain their own gestures.
+
+
+Click **Deck Selector** or press **F10**. Select **Decks**, then turn the knob or use the arrows. Press the knob or Enter to confirm. The display also has Back, minus, OK and plus controls. Press Escape to return. Outside a menu, Escape toggles the rack.
 
 Studio 11, Studio BBE, Touring LCD, Amber Tape, Prism DSP and Night Drive have live displays. Tap PLAY on the silver panels or the cassette door on Amber Tape. Use DISP to change visualizations. On Touring LCD, select **Change view** for the simulated dashboards. Phone and map features are simulations.
 
@@ -13,7 +22,7 @@ Studio 11, Studio BBE, Touring LCD, Amber Tape, Prism DSP and Night Drive have l
 - Press F1 to load a music folder. Use **Music** to select tracks. **Output** chooses the local playback device. **Signal** shows the file format, decoded sample rate and channel count.
 - **Equalizer** has ten bands, preamp, sub shelf and six preset slots. Select a band, turn or use +/−, then press OK. **Sound** controls balance, bass, loudness, high-pass and stereo width. Surround widens stereo or sends the difference signal to rear outputs. **Calibration** offers manual gain and delay. It does no automatic room measurement.
 - For other apps, **Monitor** means meters only. Send the app to a separate endpoint in Windows volume mixer. A virtual cable avoids playing the original twice. Choose that endpoint in **Input** and your headphones in **System EQ**. The display reads **EQ LIVE** while routed. Re-select the route after disconnecting devices. Direct playback to the same endpoint cannot be processed this way.
-- Windows handles native formats first. For missing codecs, use **Settings → Choose FFmpeg** to select a trusted local FFmpeg executable, or set STERIODECK_FFMPEG to its absolute path. FFmpeg is a separate dependency. Its fallback decodes the first audio stream to a temporary stereo WAV, requiring free disk space and a conversion time under 60 seconds. MP4 support covers the soundtrack only.
+- Setup downloads a SHA-256 checked 32-bit LGPL FFmpeg executable from defisym/FFmpeg-Builds-Win32 for both Windows editions by default. Allow about 129 MB for the download. It is private to Steriodeck. Run CodecSetup.exe again or choose a trusted local build in Settings if the download fails. FLAC uses this decoder when installed. The fallback converts the first audio track to a temporary stereo WAV, with a five-minute timeout. MP4 playback covers the soundtrack only. AC-4 files are listed but require a separate compatible decoder. The supplied FFmpeg build cannot decode AC-4.
 - **Settings** includes Start at login, boot sound, window sizing and always on top. The startup option applies to the current user only. **Help** opens a support email draft.
 
 ## Build on Windows

@@ -13,7 +13,7 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 [assembly:AssemblyTitle("Steriodeck")]
 [assembly:AssemblyProduct("Steriodeck")]
-[assembly:AssemblyVersion("0.7.1.0")]
+[assembly:AssemblyVersion("0.8.0.0")]
 
 static class Program
 {
@@ -71,9 +71,15 @@ static class Program
     }
     static int Start(string[] args)
     {
+        bool test=args.Contains("--verify");
+        bool first;
+        using(var signal=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,test?null:@"Local\Steriodeck.Activate",out first)){
+        if(!test&&!first){signal.Set();return 0;}
         var app = new Application();
         var shell = new Shell(args.Contains("--verify"));
-        return app.Run(shell);
+        var wait=System.Threading.ThreadPool.RegisterWaitForSingleObject(signal,(o,t)=>shell.Dispatcher.BeginInvoke(new Action(shell.Restore)),null,-1,false);
+        try{return app.Run(shell);}finally{wait.Unregister(null);}
+        }
     }
 }
 
@@ -139,7 +145,7 @@ partial class Shell : Window
     public int HeightUnits
     {
         get {
-            return TopUnits + (Expanded ? 420 : 0) + 118;
+            return TopUnits + (Expanded ? 420 : 0) + (int)HeaderSpace + 40;
         }
     }
     public int Face
@@ -226,14 +232,7 @@ partial class Shell : Window
             }
         };
         KeyDown += Keyboard;
-        StateChanged += delegate
-        {
-            if (WindowState == WindowState.Minimized)
-            {
-                Hide();
-                WindowState = WindowState.Normal;
-            }
-        };
+        Deactivated += delegate { LowerWidget(); };
     }
     async void Start(object sender, RoutedEventArgs e)
     {
@@ -250,13 +249,15 @@ partial class Shell : Window
                 };
                 var list = new Forms.ContextMenuStrip();
                 list.Items.Add("Show Steriodeck", null, delegate { Restore(); });
-                list.Items.Add("Always on top", null, delegate { Topmost = !Topmost; });
+                list.Items.Add("Always on top", null, delegate { Do("Pin"); });
                 list.Items.Add("Exit", null, delegate { Close(); });
                 tray.ContextMenuStrip = list;
                 CompositionTarget.Rendering += Tick;
                 if (closed)
                     return;
             }
+            var minimum=Task.Delay(Testing?0:950);
+            await Dispatcher.Yield(DispatcherPriority.Background);
             Local.Notify = Note;
             RestorePreferences();
             LoadBank();
@@ -266,7 +267,10 @@ partial class Shell : Window
                 return;
             RefreshAudio();
             ReadMaster(false);
+            await minimum;
             panel.Splash = false;
+            panel.Transition();
+            LowerWidget();
             if (!Testing && Chime)
                 BootSound();
             if (Testing)
@@ -288,11 +292,12 @@ partial class Shell : Window
                 Application.Current.Shutdown(1);
             }
             else
-                Note(ex.Message);
+                {panel.Splash=false;Note(ex.Message);}
         }
     }
-    void Restore()
+    internal void Restore()
     {
+        WindowState=WindowState.Normal;
         Show();
         Activate();
     }
@@ -321,7 +326,7 @@ partial class Shell : Window
     void Tick(object sender, EventArgs args)
     {
         double time = ((RenderingEventArgs)args).RenderingTime.TotalSeconds;
-        if (time < lastRender)
+        if (time + .001 < lastRender)
             return;
         lastRender = lastRender < 0 || time - lastRender > .1 ? time + 1.0 / 60 : lastRender + 1.0 / 60;
         if (panel.Splash)
@@ -338,8 +343,9 @@ partial class Shell : Window
         {
             Note(ex.Message);
         }
-        if (!IsVisible)
+        if (!IsVisible || WindowState==WindowState.Minimized)
             return;
+        panel.FrameMotion();
         FFT.Step();
         Animate(Delta());
         panel.CheckHold();
@@ -408,6 +414,9 @@ partial class Shell : Window
     {
         if (panel.Splash)
             return;
+        if(e.Key==Key.F8){FinishAs((Face+(System.Windows.Input.Keyboard.Modifiers==ModifierKeys.Shift?Models.Length-1:1))%Models.Length);return;}
+        if(e.Key==Key.F9){ToggleBar();return;}
+        if(e.Key==Key.F7){panel.Popup();return;}
         if (ConsoleKey(e.Key))
         {
             e.Handled = true;
@@ -616,13 +625,13 @@ partial class Shell : Window
                 Note(Expanded ? "DSP RACK ON" : "DSP RACK OFF");
                 break;
             case "Hide":
-                Hide();
+                WindowState=WindowState.Minimized;
                 break;
             case "Exit":
                 Close();
                 break;
             case "Pin":
-                Topmost = !Topmost;
+                Widget=false;Topmost = !Topmost;
                 Note(Topmost ? "PIN ON" : "PIN OFF");
                 break;
             case "Source":
@@ -824,3 +833,4 @@ partial class Shell : Window
         }
     }
 }
+

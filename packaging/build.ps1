@@ -16,9 +16,16 @@ try {
   else{$flags+="/resource:$($lib.FullName),$($lib.Name)"}
  }
  foreach($font in Get-ChildItem assets -Filter *.ttf){$flags+="/resource:$($font.FullName),$($font.Name)"}
+ $legacy=New-Item -ItemType Directory -Force "$dest\legacy"
+ $oldflags=$flags|Where-Object {$_ -notmatch 'Windows.winmd|WindowsRuntime|^/out:'}
+ & "$fx\csc.exe" @oldflags /define:LEGACY "/out:$legacy\Steriodeck.exe" *.cs
+ if($LASTEXITCODE){throw "Legacy build failed"}
  & "$fx\csc.exe" @flags *.cs
  if($LASTEXITCODE){throw "Compilation failed for $Arch"}
  [Reflection.AssemblyName]::GetAssemblyName("$dest\Steriodeck.exe") | Format-List Name,Version,ProcessorArchitecture
+ & "$fx\csc.exe" /nologo /target:winexe /platform:x86 /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "/out:$dest\CodecSetup.exe" ..\packaging\CodecSetup.cs
+ if($LASTEXITCODE){throw "Codec helper failed"}
+ Copy-Item "$dest\TagLibSharp.dll" "$legacy\TagLibSharp.dll" -Force
  if($AppOnly){return}
  & ..\dist\tools\Inno6\ISCC.exe /Qp "/DArch=$Arch" ..\packaging\Steriodeck.iss
  if($LASTEXITCODE){throw "Installer failed for $Arch"}

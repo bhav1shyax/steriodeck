@@ -10,7 +10,7 @@ partial class PanelView
 {
     internal async Task InitializeDisplay()
     {
-        LoadFont();
+        try{LoadFont();}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
         int face = s.Face;
         if (face >= 10)
             return;
@@ -25,7 +25,7 @@ partial class PanelView
     }
     void SplashPanel()
     {
-        Logo(440, (s.HeightUnits - 118) / 2 - 38, 920);
+        double y=s.TopUnits*.5;Grad(0,y-125,1800,250,"15181D","050609",42);Logo(420,y-42,960);
     }
 }
 partial class Shell

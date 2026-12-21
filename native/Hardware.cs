@@ -124,7 +124,7 @@ partial class PanelView
         Control("Knob", x - r, y - r, r * 2, r * 2);
         if (!s.CanVolume)
             return;
-        double a = (-140 + 280 * s.Level) * Math.PI / 180;
+        double a = (-140 + 280 * MeterLevel) * Math.PI / 180;
         Dot(x + .81 * r * Math.Sin(a), y - .81 * r * Math.Cos(a), r * .032, led);
     }
     void Glass(double x, double y, double w, double h, string color = "041220")

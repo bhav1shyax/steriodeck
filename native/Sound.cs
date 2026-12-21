@@ -511,7 +511,7 @@ partial class Local : IDisposable
         var dirs = new Stack<string>();
         dirs.Push(root);
         string[] types = { ".mp3", ".m4a",  ".aac",  ".wav", ".flac", ".aif", ".aiff",
-                           ".wma", ".mp4",  ".opus", ".ogg", ".eac3", ".ec3", ".ac3",
+                           ".wma", ".mp4",  ".opus", ".ogg", ".eac3", ".ec3", ".ac3", ".ac4",
                            ".mkv", ".webm", ".alac", ".mka", ".m4b",  ".w64" };
         while (dirs.Count > 0)
         {
@@ -563,6 +563,7 @@ partial class Local : IDisposable
         {
             try
             {
+                if(Path.GetExtension(path).Equals(".ac4",StringComparison.OrdinalIgnoreCase)|| (Path.GetExtension(path).Equals(".flac",StringComparison.OrdinalIgnoreCase)&&File.Exists(Path.Combine(Program.Root,"ffmpeg.exe")))){Pending=Prepare(path,run);return;}
                 reader = new AudioFileReader(path);
             }
             catch

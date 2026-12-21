@@ -214,6 +214,7 @@ partial class PanelView
             }
         if (old != os.Page)
         {
+            travel=0;if(!s.Testing)opening.Restart();
             if (os.Page != "Dashboard" && os.Page != "Apps" && os.Page != "More" && os.Page != "Alerts" &&
                 os.Page != "Player")
             {
@@ -409,6 +410,7 @@ partial class PanelView
     {
         double x = apple ? 1148 : 1010, y = apple ? 343 : 300, w = apple ? 1236 : 1469, h = apple ? 520 : 503;
         led = apple ? "FFFFFF" : "B3D6FF";
+        DashboardMotion(x,y,w,h);
         if (Page == "Music")
             NowPlaying(apple);
         else
@@ -428,6 +430,7 @@ partial class PanelView
                 hit.R = R(x + a.X * w / 1200, y + a.Y * h / 500, a.Width * w / 1200, a.Height * h / 500);
             }
         }
+        g.Pop();g.Pop();g.Pop();
         Dock(apple);
         if (Notice != "")
         {
@@ -437,7 +440,7 @@ partial class PanelView
             if (s.ShowingVolume)
             {
                 Box(left + 196, y + 43, 445, 12, "536075", 6);
-                Box(left + 196, y + 43, 445 * s.Level, 12, led, 6);
+                Box(left + 196, y + 43, 445 * MeterLevel, 12, led, 6);
                 Bind("Volume", left + 196, y + 18, 445, 61);
             }
         }

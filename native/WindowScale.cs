@@ -48,7 +48,7 @@ partial class Shell
     }
     public void Store()
     {
-        if (!IsLoaded || double.IsNaN(Left))
+        if (WindowState==WindowState.Minimized || !IsLoaded || double.IsNaN(Left))
             return;
         try
         {
@@ -163,7 +163,7 @@ partial class PanelView
     }
     int Edge(Point p)
     {
-        return Grip(p, ActualWidth, ActualHeight, Shell.Header * Scale, Scale);
+        return Grip(p, ActualWidth, ActualHeight, s.HeaderSpace * Scale, Scale);
     }
     double Scale
     {
@@ -173,7 +173,7 @@ partial class PanelView
     }
     public Point Units(Point p)
     {
-        return new Point(p.X / Scale - Shell.Inset, p.Y / Scale - Shell.Header);
+        return new Point(p.X / Scale - Shell.Inset, p.Y / Scale - s.HeaderSpace);
     }
     void BeginDragSize(int edge, MouseEventArgs e)
     {

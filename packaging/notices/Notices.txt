@@ -1,4 +1,4 @@
-Steriodeck 0.7.1
+Steriodeck 0.8.0
 Crafted by bhav1sxhya
 
 NAudio 2.2.1  |  Mark Heath  |  MIT
@@ -18,3 +18,7 @@ and reverse engineer the application to debug their modifications to that librar
 Dashboard names describe simulations. Steriodeck is independent of vehicle,
 device and streaming service manufacturers.
 
+
+Optional FFmpeg 7.1 LGPL build downloaded directly from defisym/FFmpeg-Builds-Win32.
+https://github.com/defisym/FFmpeg-Builds-Win32
+https://ffmpeg.org/

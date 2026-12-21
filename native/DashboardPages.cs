@@ -17,12 +17,13 @@ partial class PanelView
                                  : new[] { "M-20,450 Q410,100 840,310 T1300,210 V540 H-20Z",
                                            "M-20,240 Q410,570 720,260 T1300,280 V540 H-20Z",
                                            "M-20,550 Q430,510 710,370 T1300,420 V550Z" };
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++){
+            g.PushTransform(new TranslateTransform(parallax*(i+1)*.22,0));
             g.DrawGeometry(Gradient(i == 0   ? "70B1FDFF"
                                     : i == 1 ? "83160D61"
                                              : "A0" + tops[index],
                                     "DA" + bottoms[index]),
-                           null, Geometry.Parse(paths[i]));
+                           null, Geometry.Parse(paths[i]));g.Pop();}
         if (Day)
             Box(0, 0, 1200, 500, "A3FFFFFF");
         g.Pop();

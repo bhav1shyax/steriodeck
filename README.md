@@ -1,5 +1,5 @@
 <h1 align="center">Steriodeck</h1>
-<p align="center"><strong>A car stereo for your Windows desktop</strong><br>Crafted by <strong>bhav1sxhya</strong></p>
+<p align="center"><strong>A car stereo for Windows and Linux</strong><br>Crafted by <strong>bhav1sxhya</strong></p>
 
 ![Silver VU receiver with a brushed metal encoder, blue backlighting and twin illuminated needle meters](docs/screenshots/silver-vu.png)
 
@@ -11,20 +11,30 @@ Watch the needles move with your music, unfold a second screen, or put the album
 
 ## Download Steriodeck for Windows
 
-| Windows edition | Installer |
+| Platform | Download |
 | --- | --- |
-| Windows 11 or Windows 10 on a 64-bit Intel or AMD PC | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-Setup-x64.exe)** |
-| Windows 10 on a 32-bit PC | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-Setup-x86.exe)** |
+| Windows x64 | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Setup-x64.exe)** |
+| Windows x86 | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Setup-x86.exe)** |
 
-Check **Settings → System → About → System type** if you’re unsure. Steriodeck requires Windows 10 version 1809 or later and [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) or later.
+| Linux beta | **[Portable archive](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Linux.tar.gz)** |
 
-The installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
+**Windows** requires [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) or later.
+
+Windows 7 SP1 and later systems before Windows 10 version 1809 use a compatibility build with media keys and limited metadata. Native Windows 7 testing is pending. Setup downloads FFmpeg by default. AC-4 requires a separate compatible decoder.
+
+**Linux beta** includes a local player, 16 deck layouts, queue, EQ, output selection and a widget. Extract and run `sh install.sh` from the linux folder. See [Linux requirements](linux/README.md). The dashboard is simplified. Windows system routing is unavailable. Native Linux validation is pending.
+
+The Windows installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
 
 **First listen** · Start music in a Windows player or press **F1** to choose a folder. Press **F10** and choose **Decks**. Press **Esc** for the equalizer and queue.
 
-[Release notes](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.7.1) · [Bluetooth and system EQ](#bluetooth-headphones-and-system-eq) · [Keyboard shortcuts](#controls)
+[Release notes](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.8.0) · [Bluetooth and system EQ](#bluetooth-headphones-and-system-eq) · [Keyboard shortcuts](#controls)
 
-## New in 0.7.1
+## Desktop controls in 0.8.0
+
+On Windows, use the arrows or F8 to change decks. Right-click or press SET for a native settings menu. Choose Desktop widget to stay below other windows or press F9 to hide the bar. Minimize keeps the taskbar entry. Swipe between dashboard pages.
+
+## Receiver gallery
 
 | Amber Tape | Night Drive |
 | --- | --- |
@@ -39,13 +49,13 @@ The installers are unsigned, so Windows may show an unknown publisher warning. [
 
 ### Source and verification
 
-[Source ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.7.1/Steriodeck-0.7.1-source.zip) · [Windows build guide](packaging/GUIDE.md) · [MIT license](LICENSE) · [Third-party notices](packaging/notices/)
+[Source ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-source.zip) · [Windows build guide](packaging/GUIDE.md) · [MIT license](LICENSE) · [Third-party notices](packaging/notices/)
 
 The MIT license covers the original application code. Fonts, artwork, trademarks and dependencies retain their respective rights.
 
-The [release](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.7.1) includes a self-signed public certificate, a detached signature and a PowerShell verifier. Download all eight assets into one folder. Check the SHA-256 fingerprint of Steriodeck.cer against the value below, review Verify.ps1 and run it from that folder. The script checks the manifest signature and file hashes. There is no need to install the certificate. Windows publisher identity remains unverified.
+The [release](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.8.0) includes a self-signed public certificate, a detached signature and a PowerShell verifier. Download all nine assets into one folder. Check the SHA-256 fingerprint of Steriodeck.cer against the value below, review Verify.ps1 and run it from that folder. The script checks the manifest signature and file hashes. There is no need to install the certificate. Windows publisher identity remains unverified.
 
-    D6D3C528C4BE823ED99246CF9CA58E21313EF9D9156EBE373EE50D93CD6392B1
+    2524BDE909405E3748F6D8C9E50A1197813339DB3E5E48255EA42E0A7861E1D0
 
 ## Classic
 
@@ -150,7 +160,7 @@ Drag the bezel to move the frameless receiver. Drag any edge or corner to scale 
 
 | Action | Control |
 | --- | --- |
-| Choose a faceplate | **F10** → **Decks**, or right-click |
+| Choose a faceplate | **F8** or **Shift+F8** · **F10** → **Decks** |
 | Switch to Classic, Motor, or Horizon | **1** · **2** · **3** |
 | Change source | **SRC** or **S** |
 | Open a music folder | **F1** |
@@ -160,7 +170,7 @@ Drag the bezel to move the frameless receiver. Drag any edge or corner to scale 
 | Mute the player | **M** |
 | Show or hide the rack | Press **Esc** outside a menu |
 | Move between controls and activate one | **Tab** then **Enter** |
-| Restore the receiver | Double-click its tray icon |
+| Restore the receiver | Click the taskbar icon or reopen the app |
 
 ---
 

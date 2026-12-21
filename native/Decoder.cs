@@ -99,14 +99,14 @@ partial class Local
                           "\"") { UseShellExecute = false, CreateNoWindow = true };
             using (var job = Process.Start(info))
             {
-                if (!job.WaitForExit(60000))
+                if (!job.WaitForExit(300000))
                 {
                     job.Kill();
                     job.WaitForExit();
                     throw new TimeoutException("Decode timed out");
                 }
                 if (job.ExitCode != 0)
-                    throw new InvalidDataException("No decodable audio track");
+                    throw new InvalidDataException(Path.GetExtension(path).Equals(".ac4",StringComparison.OrdinalIgnoreCase)?"AC-4 decoder required":"No decodable audio track");
             }
             return decoded;
         }

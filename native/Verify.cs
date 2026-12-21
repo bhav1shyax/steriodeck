@@ -95,6 +95,13 @@ partial class Verify
             s.panel.Splash = true;
             Shot(s, "Boot");
             s.panel.Splash = false;
+            s.ToggleWidget();
+            Shot(s,"DesktopWidget");
+            Check(s.HeaderHidden && s.Widget && !s.panel.Hits.Any(h=>h.Name=="Exit"),"Widget without title bar");
+            s.ToggleWidget();
+            Check(s.BuildMenu().Items.Count>=16,"Native settings menu");
+            Shot(s,"Quick");
+            Check(s.panel.Hits.Any(h=>h.Name=="Next deck") && s.panel.Hits.Any(h=>h.Name=="Settings"),"Direct deck and settings keys");
             var about = s.AboutBox();
             about.Opacity = 0;
             about.Show();
@@ -351,6 +358,7 @@ partial class Verify
        s.SizePanel();
        await Task.Delay(65);
        Shot(s, states[i]);
+       if(!s.Expanded && s.Flip==0){s.panel.ReceiverMap(s.Face);Shot(s,"face"+s.Face);}
        foreach (int zoom in new[] { 0, 75, 100, 125, 150 })
        {
            if (zoom == 0)
@@ -490,6 +498,9 @@ partial class Verify
         }
         s.Close();
     }
+#if LEGACY
+    static Task MediaTest(Shell s,string file){return Task.FromResult(true);}
+#else
     static async Task MediaTest(Shell s, string file)
     {
         using (var player = new Windows.Media.Playback.MediaPlayer())
@@ -534,4 +545,5 @@ partial class Verify
             }
         }
     }
+#endif
 }

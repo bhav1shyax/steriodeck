@@ -108,7 +108,7 @@ partial class PanelView : FrameworkElement
         Stylus.SetIsTapFeedbackEnabled(this, false);
         Stylus.SetIsTouchFeedbackEnabled(this, false);
         logo = Program.Bitmap(Program.Asset("logo"));
-        font = new Typeface("Consolas");
+        font = new Typeface("Segoe UI");
         WireInput();
     }
     void LoadFont()
@@ -130,8 +130,7 @@ partial class PanelView : FrameworkElement
     {
         MouseRightButtonUp += delegate
         {
-            if (!Splash)
-                s.Menu();
+            if (!Splash) Popup();
         };
         MouseLeftButtonDown += Down;
         MouseMove += Move;
@@ -139,7 +138,7 @@ partial class PanelView : FrameworkElement
         LostMouseCapture += delegate
         {
             sizing = 0;
-            pressed = null;
+            pressed = null;swipe=0;
         };
         MouseLeave += delegate
         {
@@ -192,6 +191,7 @@ partial class PanelView : FrameworkElement
         anchor = At(e);
         pressed = Hits.LastOrDefault(h => h.R.Contains(anchor));
         moved = false;
+        if(pressed==null && TouchScreen(anchor))pressed=new Hit{Name="Swipe",Enabled=true};
         if (pressed == null)
         {
             s.Drag();
@@ -250,6 +250,7 @@ partial class PanelView : FrameworkElement
         Point p = At(e);
         if ((p - anchor).Length > 4)
             moved = true;
+        if(TouchScreen(anchor)&&pressed.Name!="@Pan map"&&pressed.Name!="Seek"&&pressed.Name!="Volume")swipe=Math.Max(-.16,Math.Min(.16,(p.X-anchor.X)/ScreenRect(s.Face).Width*.45));
         Slide(p);
     }
     void Slide(Point p)
@@ -325,6 +326,7 @@ partial class PanelView : FrameworkElement
         }
         if (pressed == null)
             return;
+        if(Swipe(At(e))||pressed.Name=="Swipe"){pressed=null;swipe=0;ReleaseMouseCapture();return;}
         CheckHold();
         var h = pressed;
         pressed = null;
@@ -347,6 +349,9 @@ partial class PanelView : FrameworkElement
     {
         if (!h.Enabled)
             return;
+        if(h.Name=="Next deck"||h.Name=="Previous deck"){s.FinishAs((s.Face+(h.Name=="Next deck"?1:Shell.Models.Length-1))%Shell.Models.Length);return;}
+        if(h.Name=="Hide bar"){s.ToggleBar();return;}
+        if(h.Name=="Settings"){Popup();return;}
         if (PanelAction(h))
             return;
         if (h.Name.StartsWith("@"))
@@ -696,7 +701,7 @@ partial class PanelView : FrameworkElement
         if (Scale <= 0)
             return;
         g.PushTransform(new ScaleTransform(Scale, Scale));
-        g.PushTransform(new TranslateTransform(Shell.Inset, Shell.Header));
+        g.PushTransform(new TranslateTransform(Shell.Inset, s.HeaderSpace));
         led = new[] { "88E9FF", "FFB161", "6FF1D5" }[s.Skin];
         dim = new[] { "1B3A46", "47332B", "164344" }[s.Skin];
         if (Splash)
@@ -710,7 +715,7 @@ partial class PanelView : FrameworkElement
                 previous = s.Now.Art;
                 art = Program.Bitmap(previous);
             }
-            Box(-32, -78, 1864, s.HeightUnits, "01000000");
+            Box(-32, -s.HeaderSpace, 1864, s.HeightUnits, "01000000");
             int lift = s.TopUnits - PhotoHeight(s.Face);
             for (int i = 1; i <= 21; i++)
             {
@@ -723,7 +728,7 @@ partial class PanelView : FrameworkElement
                     Box(315 - i, 10 - i, 1170 + i * 2, lift + 2 * i, "03000000", 32 + i);
             }
             double opacity = transition.IsRunning ? Math.Min(1, transition.Elapsed.TotalSeconds / .19) : 1;
-            g.PushOpacity(.6 + .4 * opacity);
+            g.PushOpacity(.82 + .18 * (1-Math.Pow(1-opacity,3)));
             DrawDeck();
             g.Pop();
             if (s.Standby)
@@ -736,7 +741,7 @@ partial class PanelView : FrameworkElement
             }
             if (!s.Standby && s.Browsing)
                 ConsoleDisplay();
-            Strip();
+            if(!s.HeaderHidden){Strip();QuickKeys();}
             var active = pressed ?? over;
             if (active != null && Hits.Any(b => b.R == active.R && b.Name == active.Name))
                 Illuminate(active, pressed != null, false);
