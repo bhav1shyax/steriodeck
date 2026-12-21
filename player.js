@@ -189,16 +189,28 @@ function show(i){
  stage.setAttribute('aria-busy','true')
  stage.append(pic)
  pic.hidden=true
+ let timer
+ const url='decks/'+slug+'.webp'
+ function request(src){
+  clearTimeout(timer)
+  timer=setTimeout(()=>{if(pic.parentNode===stage && pic.hidden)pic.onerror()},5500)
+  pic.src=src
+ }
  pic.onload=()=>{
+  clearTimeout(timer)
   if(pic.parentNode!==stage)return
   stage.replaceChildren(pic)
   stage.setAttribute('aria-busy','false')
   pic.hidden=false
   if(!reduce.matches)pic.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:230})
  }
+ let tries=0
  pic.onerror=()=>{
-  if(pic.parentNode!==stage)return
-  pic.onerror=()=>{
+  clearTimeout(timer)
+  if(pic.parentNode!==stage || !pic.hidden)return
+  if(++tries===1)return request(url+'?retry=1')
+  if(tries===2)return request('docs/screenshots/'+original+'.png')
+  {
    if(pic.parentNode!==stage)return
    stage.setAttribute('aria-busy','false')
    const retry=document.createElement('button')
@@ -206,9 +218,8 @@ function show(i){
    retry.onclick=()=>show(current)
    stage.replaceChildren(retry)
   }
-  pic.src='docs/screenshots/'+original+'.png'
  }
- pic.src='decks/'+slug+'.webp'
+ request(url)
  $('model').textContent=name+'  ·  '+(current+1)+' / '+gallery.length
  Array.from($('picks').children).forEach((b,j)=>{
   b.classList.toggle('active',j===current)
@@ -219,7 +230,7 @@ gallery.forEach(([name,slug,original],i)=>{
  const b=document.createElement('button')
  const thumb=new Image()
  thumb.alt=''
- thumb.loading='lazy'
+ thumb.fetchPriority='low'
  thumb.onerror=()=>{thumb.onerror=null;thumb.src='docs/screenshots/'+original+'.png'}
  thumb.src='decks/'+slug+'.webp'
  b.append(thumb,name)
