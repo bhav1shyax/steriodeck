@@ -9,13 +9,12 @@
 
 Watch the needles move with your music, unfold a second screen, or put the album cover front and center. Steriodeck gives you **sixteen selectable designs**. Switch between them and your track, queue, and playback position stay with you.
 
-## Download Steriodeck for Windows
+## [Download Steriodeck for Windows and Linux](https://steriodeck.vercel.app/#download)
 
 | Platform | Download |
 | --- | --- |
 | Windows x64 | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Setup-x64.exe)** |
 | Windows x86 | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Setup-x86.exe)** |
-
 | Linux beta | **[Portable archive](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Linux.tar.gz)** |
 
 **Windows** requires [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) or later.

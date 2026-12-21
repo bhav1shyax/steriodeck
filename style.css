@@ -65,3 +65,16 @@ small a{color:#8acfff}
 @media(max-width:800px){.grid{grid-template-columns:1fr}nav{gap:14px}header img,footer img{width:120px}.deck{width:94%}.block{padding:60px 4%}}
 @media(max-width:650px){header{height:100px;flex-wrap:wrap;padding-top:10px}nav{order:3;width:100%;justify-content:space-between;font-size:13px}.git{font-size:12px;padding:7px 10px}h1{width:93%}.hero p{max-width:85%}.actions{gap:7px}.actions>*{padding:0 10px;font-size:12px;height:44px}.strip{gap:1px;font-size:11px}.strip span,#load{padding:4px;border:0}.gallery button{padding:4px}#stage{width:72%}footer{font-size:12px}#demo{padding-top:40px}.deck{width:98%}small{font-size:12px}.hero{padding-top:55px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.packages{display:grid;grid-template-columns:repeat(3,1fr);max-width:786px}
+.packages a{height:94px;align-items:flex-start;flex-direction:column;position:relative;padding:0 23px;gap:7px;font-size:17px}
+.packages a:after{content:'↓';position:absolute;right:19px;font-size:23px}
+.packages small{font:12px monospace;padding:0;letter-spacing:.6px;color:#a8bcd7}
+.packages .primary small{color:#e4f4ff}
+.packages em{font:600 11px Arial;color:#8acfff;text-transform:uppercase;letter-spacing:1px}
+.requirements{max-width:786px;margin:0 auto 30px;text-align:left;color:#becce1}
+.requirements details{border-bottom:1px solid var(--line);font-size:15px}
+.requirements summary{cursor:pointer;padding:16px 2px}
+.requirements p{margin:4px 0 18px;font-size:14px;line-height:1.62}
+.requirements a{color:var(--blue)}
+@media(max-width:740px){.packages{grid-template-columns:1fr}.packages a{height:72px;font-size:16px}.requirements details{font-size:14px}}
