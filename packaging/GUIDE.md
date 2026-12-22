@@ -1,6 +1,21 @@
-# Steriodeck 0.8.0
+# Steriodeck 0.9.0
 
 A desktop stereo receiver by **bhav1sxhya**.
+
+## Steriodeck 0.9.0 for Windows
+
+**Run without setup** by extracting a Portable ZIP to a writable folder and opening Steriodeck.exe. Keep portable.flag and the DLLs beside it. Choose x64 or x86 for Windows 10 1809 and newer. Legacy is a 32-bit compatibility build for Windows 7 SP1 through older Windows 10 versions. All three require .NET Framework 4.8. Run CodecSetup.exe for optional FFmpeg support.
+
+**Windows 7 without SP1** can try the separate Lite-Win7 executable for local MP3 and WAV files with .NET 3.5 and Windows media components. Lite has a simple player without the full deck collection. Windows 7 testing is pending.
+
+- Explore 24 faces including C90 Cassette, Aurum and Crystal open reels, Pacific, Monza, Cobalt, Ember and Reference.
+- Reopen your music folder, change dashboard wallpaper and adjust deck sounds or 10-second crossfades via F7.
+- Open a local video on the dashboard or a detachable screen. Codec support varies. FFmpeg conversion can take time and disk space.
+- Open the Chromium browser on a dashboard and keep listening as you change decks. Requires a modern Windows build and Microsoft Edge WebView2 Runtime. Streaming services may restrict playback.
+
+The [Linux beta remains on 0.8.0](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Linux.tar.gz) with 16 layouts.
+
+Windows binaries are unsigned. The self-signed certificate verifies the checksum manifest only. See the README for verification instructions.
 
 ## Choose a package
 
@@ -37,6 +52,8 @@ Use Windows 10 version 1809 or later, .NET Framework 4.8 and PowerShell. From th
 
 The build writes to `dist/build/<architecture>`. Keep TagLibSharp.dll next to Steriodeck.exe. To build the installers, place Inno Setup 6 in `dist/tools/Inno6` and omit `-AppOnly`. The `--verify` switch runs hardware-dependent checks including very quiet audio and writes images and diagnostics beside the executable. Keep those files private. The optional codec tests expect five short files in a fixtures subdirectory.
 
+Run packaging/portable.ps1 after building both installers to produce the ZIPs and Lite. The Lite compiler requires the .NET 3.5 Windows feature. Modern builds also need WebView2Loader.dll alongside the executable.
+
 ## Attribution
 
-The original application code is MIT licensed. The included dependency notices cover NAudio, TagLibSharp and Google Sans. SF Pro Display is used when installed, with Segoe UI as a fallback. No Apple font is redistributed. Reference photographs, trademarks, album art and third-party UI artwork remain subject to their respective rights. This project is independent of the manufacturers and services pictured.
+The original application code is MIT licensed. The included dependency notices cover WebView2, NAudio, TagLibSharp and Google Sans. SF Pro Display is used when installed, with Segoe UI as a fallback. No Apple font is redistributed. Reference photographs, trademarks, album art and third-party UI artwork remain subject to their respective rights. This project is independent of the manufacturers and services pictured.

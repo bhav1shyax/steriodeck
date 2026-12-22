@@ -242,7 +242,14 @@ partial class Verify
                 s.Local.Follow(s.Loop.DeviceID);
                 Check(s.Local.Endpoint != null && s.Local.Current.Playing,
                       "Local output attached and playing");
+                s.Local.Load(1,true);
+                await Task.Delay(300);
+                s.Local.Update();
+                Check(s.Local.Current.Playing && s.Local.Overlapping,"Crossfade retains outgoing track");
                 s.Local.Pause();
+                await Task.Delay(270);
+                s.Local.Update();
+                Check(!s.Local.Current.Playing && !s.Local.Overlapping,"Pause ends overlap");
                 s.Local.Seek(.5);
                 s.Local.Update();
                 Check(s.Local.Current.Time > .9, "Local seek");
@@ -344,8 +351,8 @@ partial class Verify
    string[] states = { "Classic",          "Red",         "Ocean",     "MotorClosed", "Triple",
                        "CarPlay",          "AndroidAuto", "CD",        "Motor",       "MotorCarPlay",
                        "MotorAndroidAuto", "MDA",         "TwinPulse", "Rack",        "Studio",
-                       "Touring",          "Amber",       "Prism",     "Night", "StudioBBE" };
-   int[] faces = { 6, 3, 5, 7, 4, 2, 1, 0, 7, 4, 7, 8, 9, 6, 10, 11, 12, 13, 14, 15 };
+                       "Touring",          "Amber",       "Prism",     "Night", "StudioBBE","Pacific","Aurum","Crystal","Monza","Cobalt","Ember","Reference","Cassette" };
+   int[] faces = { 6, 3, 5, 7, 4, 2, 1, 0, 7, 4, 7, 8, 9, 6, 10, 11, 12, 13, 14, 15,16,17,18,19,20,21,22,23 };
    for (int i = 0; i < states.Length; i++)
    {
        s.FinishAs(faces[i]);
@@ -495,6 +502,23 @@ partial class Verify
    s.Do("View", 1);
    Check(s.Scene == 1 && s.Local.Files.Count == 2 && s.Now.Time == 22,
          "Dashboard change preserves queue and time");
+        if(File.Exists(Path.Combine(Program.Root,"movie-test.mp4"))){
+            s.FinishAs(2);s.UpdateLayout();
+            s.movie=new ScreenWindow(s,false);
+            s.ShowMedia(false);
+            s.movie.PlayFile(Path.Combine(Program.Root,"movie-test.mp4"));
+            for(int i=0;i<100&&!s.movie.VideoReady;i++)await Task.Delay(80);
+            Check(s.movie.VideoReady,"Video stream opened");
+            s.movie.Close();s.movie=null;
+#if !LEGACY
+            s.ShowMedia(true);
+            for(int i=0;i<150 && s.web!=null && !s.web.BrowserReady;i++)await Task.Delay(80);
+            Check(s.web!=null&&s.web.BrowserReady,"Chromium runtime loaded");
+            s.FinishAs(23);s.SyncMedia();
+            Check(!s.web.IsVisible,"Browser retained off dashboard");
+            s.web.Close();
+#endif
+        }
         }
         s.Close();
     }

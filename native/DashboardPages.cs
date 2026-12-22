@@ -24,6 +24,7 @@ partial class PanelView
                                              : "A0" + tops[index],
                                     "DA" + bottoms[index]),
                            null, Geometry.Parse(paths[i]));g.Pop();}
+        if(customPaper!=null && w>=1000){g.DrawRectangle(new ImageBrush(customPaper){Stretch=Stretch.UniformToFill},null,R(-35+parallax,0,1270,500));Box(0,0,1200,500,"65000000");}
         if (Day)
             Box(0, 0, 1200, 500, "A3FFFFFF");
         g.Pop();
@@ -174,6 +175,7 @@ partial class PanelView
                                                        "Spotify", "YT Music", "Dashboard" })
                            : new[] { "Maps",     "Music", "Spotify",  "YT Music", "Phone",   "Weather",
                                      "Calendar", "Clock", "Messages", "Alerts",   "Sources", "Settings" };
+        if(!IsApple && Page=="More")apps=new[]{"Video","Browser","Audiobooks","Podcasts","Assistant","Settings","Maps","Dashboard"};
         int cols = apps.Length / 2;
         for (int i = 0; i < apps.Length; i++)
         {
@@ -183,7 +185,8 @@ partial class PanelView
             Label(name, x - cell * .5, y + 66, IsApple ? 29 : 25, cell, true, Ink);
             Link(apps[i], x - cell * .45, y - 76, cell * .9, 182);
         }
-        if (IsApple)
+        if(s.Face==1||s.Face==2){Chip("Browser","Browser",60,426,240,58);Chip("Video","Video",898,426,240,58);}
+        if (IsApple || s.Face==1)
         {
             Chip(Page == "Apps" ? "Next page" : "Previous page",
                  Page == "Apps" ? "1   /   2     ›" : "‹     2   /   2", 480, 427, 240, 58);

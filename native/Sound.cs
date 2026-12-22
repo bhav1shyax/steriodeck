@@ -539,6 +539,7 @@ partial class Local : IDisposable
     {
         if (Files.Count == 0)
             return;
+        if(run && Crossfade && !Preparing && Current.Playing && player!=null)Overlap();else EndTail();
         Dispose();
         Index = (index + Files.Count) % Files.Count;
         string path = Files[Index];
@@ -588,8 +589,7 @@ partial class Local : IDisposable
             OpenOutput();
             Current.CanPlay = Current.CanSeek = true;
             Disc = true;
-            if (run)
-                player.Play();
+            if (run) StartFade();
         }
         catch
         {
@@ -601,8 +601,8 @@ partial class Local : IDisposable
     {
         startWhenReady = false;
         resume = false;
-        if (player != null)
-            player.Pause();
+        EndTail();
+        FadePause();
         Current.Playing = false;
     }
     public void Toggle()
@@ -614,10 +614,10 @@ partial class Local : IDisposable
         }
         if (player == null)
             Load(Index, true);
-        else if (player.PlaybackState == PlaybackState.Playing)
+        else if (!pausing && player.PlaybackState == PlaybackState.Playing)
             Pause();
         else
-            player.Play();
+            StartFade();
     }
     public void Seek(double fraction)
     {
@@ -642,11 +642,13 @@ partial class Local : IDisposable
             return;
         }
         Current.Time = reader.CurrentTime.TotalSeconds;
-        Current.Playing = player.PlaybackState == PlaybackState.Playing;
+        Current.Playing = !pausing && player.PlaybackState == PlaybackState.Playing;
+        if(Crossfade && Current.Playing && Current.Duration>20 && Current.Time>=Current.Duration-10 && !Preparing && Files.Count>1 && !Repeat)Load(NextIndex(),true);
     }
     public void Dispose()
     {
         generation++;
+        pausing=false;
         Preparing = false;
         resume = false;
         CloseOutput();

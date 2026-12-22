@@ -113,8 +113,7 @@ partial class PanelView : FrameworkElement
     }
     void LoadFont()
     {
-        string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                   "Steriodeck", "Fonts");
+        string path = Path.Combine(Program.Data,"Fonts");
         if (s.Testing)
             path = Path.Combine(Program.Root, "Fonts");
         Directory.CreateDirectory(path);
@@ -207,6 +206,7 @@ partial class PanelView : FrameworkElement
         }
         if (pressed.Name == "Knob")
             s.ReadMaster(false);
+        if(pressed.Name!="Swipe" && pressed.Name!="Exit")s.KeySound();
         consumed = false;
         hold.Restart();
         level = s.Level;
@@ -438,6 +438,7 @@ partial class PanelView : FrameworkElement
     }
     void ImagePart(BitmapSource source, Rect from, Rect to, double radius)
     {
+        if(loaded>=16 && source==surface){var area=chassis[loaded-10];from.Offset(-area.X,-area.Y);}
         var b = new ImageBrush(source) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = from,
                                          Stretch = Stretch.Fill };
         g.DrawRoundedRectangle(b, null, to, radius, radius);
@@ -713,14 +714,14 @@ partial class PanelView : FrameworkElement
             if (previous != s.Now.Art)
             {
                 previous = s.Now.Art;
-                art = Program.Bitmap(previous);
+                art = Program.Bitmap(previous,512);
             }
             Box(-32, -s.HeaderSpace, 1864, s.HeightUnits, "01000000");
             int lift = s.TopUnits - PhotoHeight(s.Face);
             for (int i = 1; i <= 21; i++)
             {
                 int inset = 0;
-                if (s.Face == 2 || s.Face == 1 || s.Face == 11)
+                if (s.Face == 17 || s.Face == 19 || s.Face == 2 || s.Face == 1 || s.Face == 11)
                     continue;
                 Box(inset - i, lift + 10 - i, 1800 - 2 * inset + i * 2,
                     s.TopUnits - lift + 2 * i - (s.Face == 1 ? 44 : 0), "03000000", 34 + i);
@@ -744,7 +745,7 @@ partial class PanelView : FrameworkElement
             if(!s.HeaderHidden){Strip();QuickKeys();}
             var active = pressed ?? over;
             if (active != null && Hits.Any(b => b.R == active.R && b.Name == active.Name))
-                Illuminate(active, pressed != null, false);
+                {if(pressed!=null && active.R.Y>=0 && active.R.Width<230 && active.Name!="Knob") Grad(active.R.X,active.R.Y+3,active.R.Width,active.R.Height,"9A090909","23FFFFFF",9);Illuminate(active, pressed != null, false);}
             if (s.FocusIndex >= 0 && s.FocusIndex < Hits.Count)
                 Illuminate(Hits[s.FocusIndex], false, true);
         }

@@ -1,4 +1,4 @@
-#define Version "0.8.0"
+#define Version "0.9.0"
 [Setup]
 AppId={{0642B8D3-B409-40C2-A1EA-1F3266ABBC8F}
 AppName=Steriodeck
@@ -32,6 +32,7 @@ RestartApplications=no
 Name: "codecs"; Description: "Download FFmpeg for extended audio formats (129 MB, Internet required)"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts"; Flags: unchecked
 [Files]
+Source: "..\dist\build\{#Arch}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion; MinVersion: 10.0.17763
 Source: "..\dist\build\{#Arch}\CodecSetup.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\build\{#Arch}\Steriodeck.exe"; DestDir: "{app}"; Flags: ignoreversion; MinVersion: 10.0.17763
 Source: "..\dist\build\{#Arch}\legacy\Steriodeck.exe"; DestDir: "{app}"; Flags: ignoreversion; OnlyBelowVersion: 10.0.17763

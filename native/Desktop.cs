@@ -42,6 +42,9 @@ partial class Shell
         menu.Items.Add(Entry("Next deck    F8",()=>FinishAs((Face+1)%Models.Length)));
         menu.Items.Add(Entry(HeaderHidden?"Show title bar    F9":"Hide title bar    F9",ToggleBar));
         menu.Items.Add(Entry(Widget?"Leave desktop widget":"Desktop widget",ToggleWidget));
+        menu.Items.Add(Entry("Open video…",OpenVideo));
+        if(movie!=null)menu.Items.Add(Entry("Show video",()=>ShowMedia(false)));
+        if(Face==1||Face==2)menu.Items.Add(Entry("Browser",()=>ShowMedia(true)));
         menu.Items.Add(new Separator());
         foreach(var page in new[]{"Decks","Music","Source","Equalizer","Sound","Calibration","Display","Input","Output","System EQ","Signal","Settings","Help"}){
             var parent=new MenuItem {Header=page};
@@ -116,7 +119,7 @@ partial class PanelView{
         double t=opening.IsRunning?Math.Pow(Math.Max(0,1-opening.Elapsed.TotalSeconds/.255),3):0;
         double scale=1-.055*t;
         g.PushClip(new RectangleGeometry(R(x,y,w,h)));
-        g.PushOpacity(1-.45*t);
+        g.PushOpacity(1-.18*t);
         g.PushTransform(new MatrixTransform(scale,0,0,scale,(x+w/2)*(1-scale)+w*(travel*t*.18+swipe),(y+h/2)*(1-scale)));
     }
     internal void FrameMotion(){

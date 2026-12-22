@@ -2,15 +2,15 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.svg"><title>Steriodeck — A car stereo for Windows and Linux</title>
-<meta name="description" content="Play a Silver VU stereo in your browser, explore sixteen deck designs and download Steriodeck for Windows and Linux. Crafted by bhav1sxhya.">
-<meta name="theme-color" content="#07090d"><link rel="stylesheet" href="style.css?v=080"><script defer src="player.js?v=080b"></script>
+<meta name="description" content="Play a Silver VU stereo in your browser, explore 24 deck designs and download Steriodeck for Windows and Linux. Crafted by bhav1sxhya.">
+<meta name="theme-color" content="#07090d"><link rel="stylesheet" href="style.css?v=080"><script defer src="player.js?v=090"></script>
 </head><body>
 <header><a href="#" aria-label="Steriodeck home"><img src="logo.svg" alt="Steriodeck"></a>
 <nav><a href="#demo">Live demo</a><a href="#features">Features</a><a href="#decks">Decks</a><a href="#download">Download</a></nav>
 <a class="git" href="https://github.com/bhav1shyax/steriodeck"><svg viewBox="0 0 24 24" width="19" fill="currentColor"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.7-1.4-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.2 4.5 18.2 5 18.2 5c.6 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 0"/></svg>GitHub ↗</a></header>
 <main>
 <section class="hero">
-<div class="tag"><i></i> VERSION 0.8.0 &nbsp; / &nbsp; WINDOWS + LINUX</div>
+<div class="tag"><i></i> VERSION 0.9.0 &nbsp; / &nbsp; WINDOWS + LINUX</div>
 <h1><img src="logo.svg" alt="Steriodeck"></h1>
 <p>The feel of a car stereo. Right on your desktop.</p>
 <div class="actions"><a href="#download" class="primary"><svg width="17" viewBox="0 0 20 20" fill="currentColor"><path d="M0 2L9 1V9H0ZM11 1L20 0V9H11ZM0 11H9V19L0 18ZM11 11H20V20L11 19Z"/></svg>Get Steriodeck</a><button id="play">▶　Play live demo</button></div>
@@ -31,20 +31,26 @@
 <article><div id="eq"></div><h3>Ten-band equalizer</h3><p>Shape local tracks with bass boost, balance and saved presets. Route other apps through a separate audio endpoint for system EQ.</p></article>
 <article><div class="rings"><svg width="28" viewBox="0 0 24 32" stroke="#8bccff" stroke-width="2.5" fill="none"><path d="M3 7L20 24L12 30V2L20 8L3 25"/></svg></div><h3>Bluetooth &amp; local music</h3><p>Choose your headphones, open a folder with F1 and browse a queue with embedded artwork and track details.</p></article></div>
 </section>
-<section id="decks" class="block"><div class="tag">02 &nbsp; / &nbsp; DECK GALLERY</div><h2>Sixteen faces. One player.</h2>
+<section id="decks" class="block"><div class="tag">02 &nbsp; / &nbsp; DECK GALLERY</div><h2>24 faces. One player.</h2>
 <div class="gallery"><button aria-label="Previous deck" id="back">←</button><div id="stage"></div><button aria-label="Next deck" id="forward">→</button></div>
 <h3 id="model" aria-live="polite"></h3><div id="picks"></div><p>Use the arrows or F8 to change decks. Press F9 to hide the title bar. These Windows previews include simulated CarPlay and Android Auto dashboards. Linux has simpler local playback screens.</p></section>
 <section class="block" id="download"><div class="tag">03 &nbsp; / &nbsp; DOWNLOAD</div><h2>Put it on your desktop.</h2>
-<p>Choose your platform for Steriodeck 0.8.0.</p>
+<p>Windows 0.9.0 installers and Linux 0.8.0 beta</p>
 <div class="actions packages">
-<a class="primary" href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Setup-x64.exe"><span>Windows 64-bit</span><small>EXE · 122 MB</small></a>
-<a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Setup-x86.exe"><span>Windows 32-bit</span><small>EXE · 122 MB</small></a>
+<a class="primary" href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Setup-x64.exe"><span>Windows 64-bit</span><small>EXE · 141 MB</small></a>
+<a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Setup-x86.exe"><span>Windows 32-bit</span><small>EXE · 141 MB</small></a>
 <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Linux.tar.gz"><span>Linux <em>Beta</em></span><small>TAR.GZ · 5.2 MB</small></a>
 </div>
+<h3>Windows Portable</h3><p>Extract the ZIP to a writable folder and run Steriodeck.exe. Keep the DLLs and portable.flag together. Requires .NET Framework 4.8.</p>
+<div class="actions packages"><a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-x64.zip"><span>Portable 64-bit</span><small>ZIP · 72 MB</small></a>
+<a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-x86.zip"><span>Portable 32-bit</span><small>ZIP · 72 MB</small></a>
+<a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-Legacy.zip"><span>Portable Legacy</span><small>ZIP · 72 MB</small></a></div>
+<p>Choose Legacy for Windows 7 SP1 to Windows 10 before 1809. Run CodecSetup.exe for optional FFmpeg. Dashboard browsing requires modern Windows with WebView2.</p>
+<p>Missing Windows 7 SP1? <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Lite-Win7.exe"><u>Try Lite for MP3 and WAV ↗</u></a> · Experimental, .NET 3.5, no deck skins.</p>
 <div class="requirements">
 <details><summary>Windows requirements and Windows 7 support</summary><p>Most PCs use 64-bit Windows. Both installers require .NET Framework 4.8. Setup downloads FFmpeg by default (129 MB). AC-4 needs a separate decoder.</p><p>Windows 7 SP1 through earlier Windows 10 releases use a compatibility build with media keys and limited track details. Native Windows 7 testing is pending.</p></details>
-<details><summary>Linux installation and features</summary><p>Extract the archive and run <code>sh install.sh</code> inside the linux folder. Requires Python 3.10+, FFmpeg, ffprobe and compatible Qt libraries. The installer can add PySide6 and NumPy.</p><p>Play local music with 16 faces, queue, EQ and widget controls. The beta uses simplified dashboards and has no system audio routing. Native Linux testing is pending. <a href="https://github.com/bhav1shyax/steriodeck/blob/v0.8.0/linux/README.md">Linux guide ↗</a></p></details>
+<details><summary>Linux installation and features</summary><p>Extract the archive and run <code>sh install.sh</code> inside the linux folder. Requires Python 3.10+, FFmpeg, ffprobe and compatible Qt libraries. The installer can add PySide6 and NumPy.</p><p>Play local music with 16 faces, queue, EQ and widget controls. The beta uses simplified dashboards and has no system audio routing. Native Linux testing is pending. <a href="https://github.com/bhav1shyax/steriodeck/blob/v0.9.0/linux/README.md">Linux guide ↗</a></p></details>
 </div>
-<small><a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-source.zip">Source ZIP</a> · <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck.cer" download>Self-signed verification certificate</a></small><small>Unsigned installers · <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/bhav1shyax/steriodeck/releases/tag/v0.8.0">Release notes</a></small></section>
+<small><a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-source.zip">Source ZIP</a> · <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck.cer" download>Self-signed verification certificate</a></small><small>Unsigned installers · <a href="https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/bhav1shyax/steriodeck/releases/tag/v0.9.0">Release notes</a></small></section>
 </main><footer><img src="logo.svg" alt="Steriodeck">Crafted by bhav1sxhya</footer></body></html>
 

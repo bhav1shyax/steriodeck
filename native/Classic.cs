@@ -55,17 +55,25 @@ partial class PanelView
             new RectangleGeometry(R(x - .3 * unit, y - .5 * unit, limit * 6 * unit + .3 * unit, 8 * unit)));
         g.PushTransform(new TranslateTransform(x - phase * 6 * unit, y));
         g.PushTransform(new ScaleTransform(unit, unit));
-        if (line.Any(ch => alphabet.IndexOf(ch) < 0))
-            Text(line, 0, -2, 9, led);
-        else if (s.Face == 6 || s.Face == 11)
+        if(line.Any(ch=>alphabet.IndexOf(ch)<0)){
+            for(int i=0;i<line.Length;i++){
+                string cell=line[i].ToString();
+                g.PushTransform(new TranslateTransform(i*6,0));
+                if(alphabet.IndexOf(line[i])<0) Text(cell,0,-1,7,led,6,true);
+                else DrawCells(cell);
+                g.Pop();
+            }
+        }else DrawCells(line);
+        g.Pop();g.Pop();g.Pop();
+    }
+    void DrawCells(string line)
+    {
+        if (s.Face == 6 || s.Face == 11)
             Fluorescent(line);
-        else if (s.Face == 5 || s.Face == 9 || s.Face == 12 || s.Face == 10 || s.Face == 15)
+        else if (s.Face == 5 || s.Face == 9 || s.Face == 12 || s.Face==21 || s.Face == 10 || s.Face == 15)
             StarDisplay(line);
         else
             MatrixText(line);
-        g.Pop();
-        g.Pop();
-        g.Pop();
     }
     string Title
     {
@@ -99,12 +107,16 @@ partial class PanelView
     }
     void DrawDeck()
     {
+        if(s.Face!=0)body=null;
+        if(s.Face==0||s.Face==23){surface=null;loaded=-1;}
+        if(s.Skin!=1 && s.Face!=11){proj=null;lastProj=0;}
         string key = s.Face + "|" + s.Display + "|" + s.Now.Title + "|" + s.Now.Source;
         if (marqueeKey != key)
         {
             marquee.Restart();
             marqueeKey = key;
         }
+        if(s.Face>=16){StudioFace();return;}
         if (s.Face >= 10)
         {
             CustomFace();

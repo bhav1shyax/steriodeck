@@ -13,7 +13,7 @@ partial class Shell
     public static readonly string[] Models = { "CD DSP",      "Android Auto", "CarPlay",    "Red 218",
                                                "Triple Dial", "Blue OEL",     "Silver VU",  "JDM Arc",
                                                "MDA-7755J",   "Twin Pulse",   "Studio 11",  "Touring LCD",
-                                               "Amber Tape",  "Prism DSP",    "Night Drive", "Studio BBE" };
+                                               "Amber Tape",  "Prism DSP",    "Night Drive", "Studio BBE", "Pacific 770", "Aurum Reel", "Crystal Reel", "Monza 960", "Cobalt 810", "Ember USB", "Reference D7", "C90 Cassette" };
     internal class Option
     {
         public Func<string> Text;
@@ -424,6 +424,11 @@ partial class Shell
                 () => Browse("Equalizer"));
             break;
         case "Settings":
+            Add(()=> "Key sounds "+On(KeysOn),()=>KeysOn=!KeysOn);
+            Add(()=> "Exit sound "+On(ExitOn),()=>ExitOn=!ExitOn);
+            Add(()=> "10s crossfade "+On(Local.Crossfade),()=>Local.Crossfade=!Local.Crossfade);
+            Add(()=> "Custom wallpaper",PickWallpaper);
+            Add(()=> "Reset wallpaper",()=>panel.SetPaper(""));
             Add(()=> "Desktop widget "+On(Widget),ToggleWidget);
             Add(()=> "Title bar "+On(!HeaderHidden),ToggleBar);
             Add(() => "Start at login " + On(AutoStart), ToggleStart);

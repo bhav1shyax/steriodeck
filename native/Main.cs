@@ -13,7 +13,7 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 [assembly:AssemblyTitle("Steriodeck")]
 [assembly:AssemblyProduct("Steriodeck")]
-[assembly:AssemblyVersion("0.8.0.0")]
+[assembly:AssemblyVersion("0.9.0.0")]
 
 static class Program
 {
@@ -28,7 +28,7 @@ static class Program
             return data;
         }
     }
-    public static BitmapSource Bitmap(byte[] bytes)
+    public static BitmapSource Bitmap(byte[] bytes,int maxWidth=0)
     {
         if (bytes == null)
             return null;
@@ -36,6 +36,7 @@ static class Program
         {
             var b = new BitmapImage();
             b.BeginInit();
+            if(maxWidth>0)b.DecodePixelWidth=maxWidth;
             b.CacheOption = BitmapCacheOption.OnLoad;
             b.StreamSource = new MemoryStream(bytes);
             b.EndInit();
@@ -48,6 +49,9 @@ static class Program
         }
     }
     public static string Root = AppDomain.CurrentDomain.BaseDirectory;
+    public static bool PlayExit;
+    public static bool Portable=File.Exists(Path.Combine(Root,"portable.flag"));
+    public static string Data=Portable?Path.Combine(Root,"Data"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Steriodeck");
     [STAThread]
     static int Main(string[] args)
     {
@@ -78,7 +82,10 @@ static class Program
         var app = new Application();
         var shell = new Shell(args.Contains("--verify"));
         var wait=System.Threading.ThreadPool.RegisterWaitForSingleObject(signal,(o,t)=>shell.Dispatcher.BeginInvoke(new Action(shell.Restore)),null,-1,false);
-        try{return app.Run(shell);}finally{wait.Unregister(null);}
+        try{return app.Run(shell);}finally{
+            wait.Unregister(null);
+            if(PlayExit)try{using(var wav=new MemoryStream(Asset("exit")))using(var audio=new System.Media.SoundPlayer(wav))audio.PlaySync();}catch(Exception){}
+        }
         }
     }
 }
@@ -194,6 +201,7 @@ partial class Shell : Window
             if (!Testing)
                 Recall();
         };
+        Closing += EndSession;
         Closing += delegate
         {
             if (!Testing)
@@ -262,6 +270,7 @@ partial class Shell : Window
             RestorePreferences();
             LoadBank();
             LoadDevices();
+            await RestoreSession();
             await panel.InitializeDisplay();
             if (closed)
                 return;
@@ -345,6 +354,7 @@ partial class Shell : Window
         }
         if (!IsVisible || WindowState==WindowState.Minimized)
             return;
+        SyncMedia();
         panel.FrameMotion();
         FFT.Step();
         Animate(Delta());
@@ -604,6 +614,9 @@ partial class Shell : Window
             var curve = Local.Dsp;
             switch (cmd)
             {
+            case "EjectTape": if(IsLocal&&Local.Disc)Do("Disc");else Do("Folder");break;
+            case "PauseOnly":if(Now.Playing)Do("Play");else Note("PAUSED");break;
+            case "Stop": if(IsLocal){Local.Pause();Local.Seek(0);}else if(Now.Playing)Do("Play"); Note("STOP");break;
             case "Wake":
                 Hold("Source", 0);
                 break;
@@ -646,7 +659,7 @@ partial class Shell : Window
                     Pick();
                     break;
                 }
-                Local.Dispose();
+                Local.EndTail();Local.Dispose();
                 Local.Files.Clear();
                 Local.Current = new Track();
                 Folder = "";

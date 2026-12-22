@@ -46,7 +46,8 @@ partial class Local
             if (samples.WaveFormat.SampleRate != fmt.SampleRate)
                 samples = new WdlResamplingSampleProvider(samples, fmt.SampleRate);
             player = new WasapiOut(Endpoint, AudioClientShareMode.Shared, true, 80);
-            player.Init(samples.ToWaveProvider());
+            envelope=new Envelope(samples);
+            player.Init(envelope.ToWaveProvider());
         }
     }
     void CloseOutput()
@@ -92,7 +93,7 @@ partial class Local
             reader.CurrentTime = TimeSpan.FromSeconds(resumeAt);
             OpenOutput();
             if (resume)
-                player.Play();
+                StartFade();
             resume = false;
         }
         catch

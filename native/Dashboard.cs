@@ -80,6 +80,8 @@ partial class PanelView
         else
             switch (item)
             {
+            case "Browser": s.ShowMedia(true);return;
+            case "Video": if(s.movie==null)s.OpenVideo();else s.ShowMedia(false);return;
             case "Next page":
                 os.Page = "More";
                 break;
@@ -221,7 +223,7 @@ partial class PanelView
                 os.Recent.Remove(os.Page);
                 os.Recent.Insert(0, os.Page);
             }
-            Transition();
+            swipe=0;
         }
         InvalidateVisual();
     }
@@ -232,14 +234,15 @@ partial class PanelView
                                      size, C(color), 1);
         g.DrawText(type, new Point(cx - type.Width / 2, cy - type.Height / 2));
     }
-    bool insideScreen;
+
     void AppIcon(string name, double x, double y, double size)
     {
-        if (insideScreen && !IsApple)
-            g.PushTransform(new ScaleTransform(.824, 1, x, y));
+        
         string glyph = "\uE8B7", a = "4387FB", b = "0C53CC";
         switch (name)
         {
+        case "Browser":glyph="\uE774";a="009ACC";b="153FEA";break;
+        case "Video":glyph="\uE714";a="FF5C54";b="AC0C36";break;
         case "Maps":
             glyph = "\uE707";
             a = "52D595";
@@ -338,8 +341,7 @@ partial class PanelView
             ImagePart(surface, R(1070, 495, 59, 60), R(x - r, y - r, size, size), size * .22);
         else
             Symbol(glyph, x, y, size * .56, "FFFFFF");
-        if (insideScreen && !IsApple)
-            g.Pop();
+        
     }
     void Link(string item, double x, double y, double w, double h)
     {
@@ -410,17 +412,22 @@ partial class PanelView
     {
         double x = apple ? 1148 : 1010, y = apple ? 343 : 300, w = apple ? 1236 : 1469, h = apple ? 520 : 503;
         led = apple ? "FFFFFF" : "B3D6FF";
+        Box(apple?1050:1009,y-2,apple?1336:1473,apple?524:591,"05080D");
         DashboardMotion(x,y,w,h);
         if (Page == "Music")
             NowPlaying(apple);
         else
         {
             int start = Hits.Count;
-            g.PushTransform(new MatrixTransform(w / 1200, 0, 0, h / 500, x, y));
+            double scale=Math.Min(w/1200,h/500);
+            Box(x,y,w,h,"0D1524");
+            x+=(w-1200*scale)/2;y+=(h-500*scale)/2;
+            w=1200*scale;h=500*scale;
+            g.PushTransform(new MatrixTransform(scale,0,0,scale,x,y));
             g.PushClip(new RectangleGeometry(R(0, 0, 1200, 500), 23, 23));
-            insideScreen = true;
+
             DrawPage();
-            insideScreen = false;
+
             g.Pop();
             g.Pop();
             for (int j = start; j < Hits.Count; j++)

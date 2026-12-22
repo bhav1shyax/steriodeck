@@ -6,10 +6,14 @@ partial class PanelView
 {
     static readonly Rect[] chassis = { new Rect(1059, 214, 1487, 467), new Rect(1116, 215, 1123, 1035),
                                        new Rect(1059, 216, 1488, 466), new Rect(1161, 219, 1032, 666),
-                                       new Rect(1059, 214, 1488, 468), new Rect(125, 440, 2437, 694) };
+                                       new Rect(1059, 214, 1488, 468), new Rect(125, 440, 2437, 694),
+        new Rect(1024,269,1499,464),new Rect(1498,244,1050,1046),new Rect(1061,225,1458,1026),new Rect(903,293,1595,720),
+        new Rect(904,294,1591,480),new Rect(1059,216,1486,465),new Rect(1059,216,1486,465),new Rect(0,0,1800,880) };
     static readonly Rect[] windows = { new Rect(1381, 299, 1033, 226), new Rect(1257, 309, 845, 496),
                                        new Rect(1707, 459, 650, 137),  new Rect(1379, 359, 598, 305),
-                                       new Rect(1711, 325, 654, 192),  new Rect(642, 573, 1705, 336) };
+                                       new Rect(1711, 325, 654, 192),  new Rect(642, 573, 1705, 336),
+        new Rect(1478,400,596,193),new Rect(1897,740,254,74),new Rect(1681,918,364,84),new Rect(1330,437,738,185),
+        new Rect(1655,449,698,177),new Rect(1500,334,622,150),new Rect(1386,340,829,217),new Rect(205,543,726,95) };
     static readonly Rect auxiliary = new Rect(1591, 1088, 403, 77);
     Rect PanelBounds(Rect r, Rect c)
     {

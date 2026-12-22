@@ -59,7 +59,7 @@ partial class Local
         {
             if (token == generation)
             {
-                Dispose();
+                EndTail();Dispose();
                 if (Notify != null)
                     Notify(e.Message);
                 else

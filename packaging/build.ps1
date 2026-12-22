@@ -9,6 +9,8 @@ try {
   $flags+="/reference:$fx\$lib.dll"
  }
  $flags+="/reference:packages\Windows.winmd","/resource:assets\chassis.png,chassis"
+ $flags+="/resource:assets\exit.wav,exit"
+ Copy-Item "packages\microsoft.web.webview2\build\native\$Arch\WebView2Loader.dll" $dest -Force
  foreach($ref in Get-ChildItem assets -Filter 'ref*.png'){$flags+="/resource:$($ref.FullName),$($ref.BaseName)"}
  foreach($lib in Get-ChildItem packages -Filter *.dll -Recurse | Where-Object { $_.Directory.Name -in 'net472','net462','netstandard2.0' -and $_.FullName -notmatch 'taglibsharp\\lib\\netstandard' }){
   $flags+="/reference:$($lib.FullName)"
@@ -17,7 +19,7 @@ try {
  }
  foreach($font in Get-ChildItem assets -Filter *.ttf){$flags+="/resource:$($font.FullName),$($font.Name)"}
  $legacy=New-Item -ItemType Directory -Force "$dest\legacy"
- $oldflags=$flags|Where-Object {$_ -notmatch 'Windows.winmd|WindowsRuntime|^/out:'}
+ $oldflags=$flags|Where-Object {$_ -notmatch 'Windows.winmd|WebView2|webview2|WindowsRuntime|^/out:'}
  & "$fx\csc.exe" @oldflags /define:LEGACY "/out:$legacy\Steriodeck.exe" *.cs
  if($LASTEXITCODE){throw "Legacy build failed"}
  & "$fx\csc.exe" @flags *.cs

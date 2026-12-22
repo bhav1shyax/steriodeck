@@ -39,7 +39,7 @@ partial class Shell
     string Settings
     {
         get {
-            return Path.Combine(Testing ? Program.Root
+            return Path.Combine(Testing ? Program.Root : Program.Portable ? Program.Data
                                         : Path.Combine(Environment.GetFolderPath(
                                                            Environment.SpecialFolder.LocalApplicationData),
                                                        "Steriodeck"),

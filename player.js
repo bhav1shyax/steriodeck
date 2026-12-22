@@ -173,7 +173,15 @@ const gallery=[
   ['Prism DSP','prism','Prism'],
   ['Touring LCD','touring','Touring'],
   ['Studio 11','studio','Studio'],
-  ['Studio BBE','studiobbe','StudioBBE']
+  ['Studio BBE','studiobbe','StudioBBE'],
+  ['Pacific','pacific','Pacific'],
+  ['Aurum','aurum','Aurum'],
+  ['Crystal','crystal','Crystal'],
+  ['Monza','monza','Monza'],
+  ['Cobalt','cobalt','Cobalt'],
+  ['Ember','ember','Ember'],
+  ['Reference','reference','Reference'],
+  ['C90 Cassette','cassette','Cassette']
 ]
 let current=0
 function show(i){
