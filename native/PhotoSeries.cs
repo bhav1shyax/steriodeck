@@ -318,7 +318,7 @@ partial class PanelView
         ImagePart(surface, R(1726, 311, 372, 205), R(1257, 309, 845, 209), 0);
         Grad(1257, 309, 845, 209, "35051932", "A1021025", 0);
         if (s.Display == 2 && art != null)
-            g.DrawImage(art, R(1902, 324, 176, 176));
+            g.DrawRectangle(new ImageBrush(art){Stretch=Stretch.UniformToFill},null,R(1902,324,176,176));
         var old = font;
         font = new Typeface(new FontFamily("Segoe UI"), FontStyles.Italic, FontWeights.Bold,
                             FontStretches.Condensed);
@@ -395,7 +395,9 @@ partial class PanelView
     void StudioScreen(Rect a)
     {
         int first = Hits.Count;
-        double sx = a.Width / 1033, sy = a.Height / 226;
+        double sx=Math.Min(a.Width/1033,a.Height/226),sy=sx;
+        Box(a.X,a.Y,a.Width,a.Height,"080B10");
+        a.Offset((a.Width-1033*sx)/2,(a.Height-226*sy)/2);
         g.PushTransform(new MatrixTransform(sx, 0, 0, sy, a.X, a.Y));
         Grad(0, 0, 1033, 226, "18161B", "080B10", 4);
         var dsp = s.Local.Dsp;

@@ -349,6 +349,8 @@ partial class PanelView : FrameworkElement
     {
         if (!h.Enabled)
             return;
+        if(h.Name=="Play / pause"){s.Playback();return;}
+        if(h.Name=="Return to deck"){s.ShowMode=0;s.Words.Clear();return;}
         if(h.Name=="Next deck"||h.Name=="Previous deck"){s.FinishAs((s.Face+(h.Name=="Next deck"?1:Shell.Models.Length-1))%Shell.Models.Length);return;}
         if(h.Name=="Hide bar"){s.ToggleBar();return;}
         if(h.Name=="Settings"){Popup();return;}
@@ -398,10 +400,14 @@ partial class PanelView : FrameworkElement
         colors.Add(hex, b);
         return b;
     }
+    readonly Dictionary<string,Brush> gradients=new Dictionary<string,Brush>();
     Brush Gradient(string a, string b)
     {
+        string key=a+"|"+b;Brush existing;
+        if(gradients.TryGetValue(key,out existing))return existing;
         var l = new LinearGradientBrush(((SolidColorBrush)C(a)).Color, ((SolidColorBrush)C(b)).Color, 90);
         l.Freeze();
+        if(gradients.Count<256)gradients[key]=l;
         return l;
     }
     Rect R(double x, double y, double w, double h)
@@ -740,6 +746,7 @@ partial class PanelView : FrameworkElement
                 Rack();
                 g.Pop();
             }
+            if(!s.Standby&&!s.Browsing&&s.ShowMode>0)ShowScreen();
             if (!s.Standby && s.Browsing)
                 ConsoleDisplay();
             if(!s.HeaderHidden){Strip();QuickKeys();}

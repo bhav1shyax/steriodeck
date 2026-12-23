@@ -69,7 +69,7 @@ partial class Shell
             String.Join(",", dsp.Delay),
             String.Join(",", new[] { dsp.Bass, dsp.Loud, dsp.HighPass, dsp.Surround }),
             String.Join(",", new[] { (int)Math.Round(dsp.Balance * 100), (int)Math.Round(dsp.Fader * 100),
-                                     (int)Math.Round(dsp.Width * 100) }),Widget.ToString(),HeaderHidden.ToString()
+                                     (int)Math.Round(dsp.Width * 100) }),Widget.ToString(),HeaderHidden.ToString(),ShowMode.ToString(),Theme.ToString(),Online.ToString(),LyricShift.ToString()
         });
     }
     void RestorePreferences()
@@ -84,6 +84,7 @@ partial class Shell
             if (p.Length >= 4)
                 Local.DecoderPath = p[3];
             if(p.Length>=11){bool.TryParse(p[9],out Widget);bool.TryParse(p[10],out HeaderHidden);if(Widget)Topmost=false;}
+            if(p.Length>=15){ShowMode=Math.Abs(int.Parse(p[11])%14);Theme=Math.Abs(int.Parse(p[12])%3);Online=p[13]=="True";LyricShift=int.Parse(p[14])%101;}
             int id = int.Parse(p[0]);
             Chime = bool.Parse(p[1]);
             Display = Math.Max(0, Math.Min(2, int.Parse(p[2])));
@@ -339,14 +340,17 @@ partial class Shell
                                             d.Balance = d.Fader = 0;
                                         });
             break;
+        case "Visualizers":ShowOptions();break;
         case "Display":
+            PageLink("Visualizers");
+            Add(()=>"Synced lyrics",()=>ShowScreen(13));
             for (int i = 0; i < 3; i++)
             {
                 int n = i;
                 Add(() => panel.ModeName(n), () =>
                                              {
                                                  ClosePanel();
-                                                 Display = n;
+                                                 ShowMode=0;Display = n;
                                                  Note(panel.ModeName(n));
                                              });
             }
@@ -424,6 +428,10 @@ partial class Shell
                 () => Browse("Equalizer"));
             break;
         case "Settings":
+            Add(()=>"Online lyrics "+On(Online),ToggleLookup);
+            Tune(()=>"Lyrics offset "+(LyricShift*100)+" ms",dlt=>LyricShift=Math.Max(-100,Math.Min(100,LyricShift+dlt)));
+            Add(()=>"Menu "+Themes[Theme],()=>Theme=(Theme+1)%3);
+            Add(()=>"Restore defaults…",RestoreDefaults);
             Add(()=> "Key sounds "+On(KeysOn),()=>KeysOn=!KeysOn);
             Add(()=> "Exit sound "+On(ExitOn),()=>ExitOn=!ExitOn);
             Add(()=> "10s crossfade "+On(Local.Crossfade),()=>Local.Crossfade=!Local.Crossfade);

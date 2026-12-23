@@ -13,12 +13,12 @@ Watch the needles move with your music, unfold a second screen, or put the album
 
 | Platform | Download |
 | --- | --- |
-| Windows x64 | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Setup-x64.exe)** |
-| Windows x86 | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Setup-x86.exe)** |
-| Portable x64 | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-x64.zip) |
-| Portable x86 | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-x86.zip) |
-| Portable Legacy | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-Legacy.zip) |
-| Windows 7 Lite | [Standalone MP3 and WAV player](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Lite-Win7.exe) |
+| Windows x64 | **[Download x64](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-Setup-x64.exe)** |
+| Windows x86 | **[Download x86](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-Setup-x86.exe)** |
+| Portable x64 | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-Portable-x64.zip) |
+| Portable x86 | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-Portable-x86.zip) |
+| Portable Legacy | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-Portable-Legacy.zip) |
+| Windows 7 Lite | [Standalone MP3 and WAV player](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-Lite-Win7.exe) |
 | Linux beta | **[Portable archive](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.1-linux-beta/Steriodeck-0.8.1-Linux.tar.gz)** |
 
 **Windows** requires [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) or later.
@@ -29,19 +29,34 @@ Windows 7 SP1 and later systems before Windows 10 version 1809 use a compatibili
 
 **Linux beta 0.8.1** adds [live input by @istoff](https://github.com/bhav1shyax/steriodeck/pull/1). Press F7 to route a playing app or line-in through the EQ. The beta includes a local player, 16 deck layouts, queue, EQ, output selection and a widget. Extract and run `sh install.sh` from the linux folder. See [Linux requirements](linux/README.md). The dashboard is simplified. Windows system routing is unavailable. Native Linux validation is pending.
 
-The Windows installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
+The Windows installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
 
 **First listen** · Start music in a Windows player or press **F1** to choose a folder. Press **F10** and choose **Decks**. Press **Esc** for the equalizer and queue.
 
-[Release notes](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.9.0) · [Bluetooth and system EQ](#bluetooth-headphones-and-system-eq) · [Keyboard shortcuts](#controls)
+[Release notes](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.10.0) · [Bluetooth and system EQ](#bluetooth-headphones-and-system-eq) · [Keyboard shortcuts](#controls)
 
-## New in 0.9.0
+## Steriodeck 0.10.0 for Windows
+
+- Play or pause with the green title-bar key on all 24 receivers. In deck-only mode use Space or the first item in the right-click menu.
+- Press **V** to cycle through 12 new visualizers, or choose one under **F7 → Visualizers**. Click the display or press Escape to return.
+- Press **L** for synchronized lyrics. Place a matching .lrc beside the track (Song.flac and Song.lrc), or use embedded timestamped lyrics or ID3 SYLT with millisecond timing. Adjust timing in **F7 → Settings → Lyrics offset**.
+- Enable **F7 → Settings → Online lyrics** to look up missing timed lyrics with LRCLIB. This shares title, artist and duration when available. No music file is sent. For YouTube Music and other Windows players, select the Windows source. Timing depends on the app publishing an accurate media session and a matching synced recording. Legacy Windows lacks this integration.
+- **F7 → Appearance** follows Windows or selects a light or dark menu. **Restore defaults** restarts the player and clears settings, favourites, EQ presets and remembered folder. Music files and browser data stay on disk.
+- Both simulated dashboards have new scalable icons and corrected artwork proportions. CarPlay has a Browser tile on page one. On modern Windows, WebView2 is required for browsing.
+
+
+| CarPlay launcher | Android Auto launcher |
+| --- | --- |
+| ![CarPlay launcher](docs/screenshots/apple-apps.png) | ![Android Auto launcher](docs/screenshots/android-apps.png) |
+| ![Synchronized lyrics](docs/screenshots/synced-lyrics.png) | ![Prism columns](docs/screenshots/prism-columns.png) |
+
+## Tape collection
 
 ![C90 Cassette](docs/screenshots/Cassette.png)
 
 Try two open reels, C90 Cassette and five new receivers. F7 opens wallpaper, sound, crossfade and video controls. Your music folder reopens on startup. Dashboard browsing uses WebView2 on modern Windows. Video support depends on codecs and FFmpeg conversion may take time.
 
-## Desktop controls in 0.9.0
+## Desktop controls in 0.10.0
 
 On Windows, use the arrows or F8 to change decks. Right-click or press SET for a native settings menu. Choose Desktop widget to stay below other windows or press F9 to hide the bar. Minimize keeps the taskbar entry. Swipe between dashboard pages.
 
@@ -60,13 +75,13 @@ On Windows, use the arrows or F8 to change decks. Right-click or press SET for a
 
 ### Source and verification
 
-[Source ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-source.zip) · [Windows build guide](packaging/GUIDE.md) · [MIT license](LICENSE) · [Third-party notices](packaging/notices/)
+[Source ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.10.0/Steriodeck-0.10.0-source.zip) · [Windows build guide](packaging/GUIDE.md) · [MIT license](LICENSE) · [Third-party notices](packaging/notices/)
 
 The MIT license covers the original application code. Fonts, artwork, trademarks and dependencies retain their respective rights.
 
-The [release](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.9.0) includes a self-signed public certificate, a detached signature and a PowerShell verifier. Download all release assets into one folder. Check the SHA-256 fingerprint of Steriodeck.cer against the value below, review Verify.ps1 and run it from that folder. The script checks the manifest signature and file hashes. There is no need to install the certificate. Windows publisher identity remains unverified.
+The [release](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.10.0) includes a self-signed public certificate, a detached signature and a PowerShell verifier. Download all release assets into one folder. Check the SHA-256 fingerprint of Steriodeck.cer against the value below, review Verify.ps1 and run it from that folder. The script checks the manifest signature and file hashes. There is no need to install the certificate. Windows publisher identity remains unverified.
 
-    7F4AF7B43A3BEF09351E571969D8687497751685B8FCCB20104DF11B0322450A
+    9CD9292CF065A702120F4BD5C80882603F6776B9FA2FB5C1892923236FCBBEDB
 
 ## Classic
 
@@ -188,6 +203,7 @@ Drag the bezel to move the frameless receiver. Drag any edge or corner to scale 
 *Screenshots show the native interface with demonstration media. The track details and artwork illustrate the player’s media display.*
 
 <p align="center"><strong>Steriodeck</strong> · Crafted by <strong>bhav1sxhya</strong></p>
+
 
 
 

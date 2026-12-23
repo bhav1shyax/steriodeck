@@ -99,6 +99,17 @@ partial class Verify
             Shot(s,"DesktopWidget");
             Check(s.HeaderHidden && s.Widget && !s.panel.Hits.Any(h=>h.Name=="Exit"),"Widget without title bar");
             s.ToggleWidget();
+            var words=new Lyrics();
+            words.Lines=Lyrics.Parse("[offset:+100]\n[00:01.00][00:04.50]First\n[00:02.00]Second");
+            Check(words.At(.8)==-1 && words.At(.91)==0 && words.At(2.2)==1 && words.At(4.41)==2 && words.At(1)==0,"Timed lyrics, repeat timestamps, offset and rewind");
+            var hitSong=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Lyrics.Result>("{\"trackName\":\"Track\",\"artistName\":\"Band\",\"duration\":200}");
+            Check(Lyrics.MatchTrack(hitSong,"Track","Band",200)&&!Lyrics.MatchTrack(hitSong,"Track","Other",200)&&!Lyrics.MatchTrack(hitSong,"Track","Band",223),"Lyric recording match");
+            s.Theme=2;
+            var dark=s.BuildMenu();
+            s.Theme=1;
+            var light=s.BuildMenu();
+            Check(SystemParameters.HighContrast||dark.Background.ToString()!=light.Background.ToString(),"Light and dark menu palettes");
+            s.Theme=0;
             Check(s.BuildMenu().Items.Count>=16,"Native settings menu");
             Shot(s,"Quick");
             Check(s.panel.Hits.Any(h=>h.Name=="Next deck") && s.panel.Hits.Any(h=>h.Name=="Settings"),"Direct deck and settings keys");
@@ -389,6 +400,7 @@ partial class Verify
        s.Preset(100);
        s.UpdateLayout();
        var hits = s.panel.Hits;
+       Check(hits.Any(b=>b.Name=="Play / pause" && b.Enabled),states[i]+" universal play key");
        Check(hits.All(b => b.R.Left >= 0 && b.R.Top >= -78 && b.R.Right <= 1800 &&
                            b.R.Bottom <= s.HeightUnits - 118) &&
                  hits.Any(b => b.Name == "Play") && hits.Any(b => b.Name == "Next") &&
@@ -437,6 +449,15 @@ partial class Verify
        s.FinishAs(mode);
        s.SizePanel();
        s.MessageUntil = DateTime.MinValue;
+       if(mode==2){
+           for(int n=1;n<=13;n++){
+               s.Words.Lines=Lyrics.Parse("[00:10.00]A signal in the night\n[00:21.00]We follow the sound\n[00:24.00]All the way home");
+               for(int i=0;i<40;i++)s.FFT.Bars[i]=(float)(.3+.23*Math.Sin(i*.44)+.12*Math.Cos(i*1.37));
+               s.ShowMode=n;Shot(s,"Mode"+n);
+               Check(s.panel.Hits.Any(h=>h.Name=="Return to deck"),"Display mode "+n);
+           }
+           s.ShowMode=0;
+       }
        string prefix = mode == 2 ? "Apple" : "Android";
        foreach (string page in new[] { "Apps", "More", "Maps", "Phone", "Clock", "Calendar", "Weather",
                                        "Messages", "Alerts", "Settings", "Sources", "Podcasts", "Audiobooks",
@@ -447,6 +468,7 @@ partial class Verify
            s.panel.Navigate(page);
            s.panel.InvalidateVisual();
            s.UpdateLayout();
+           if(page=="Apps"&&mode==2)Check(s.panel.Hits.Any(h=>h.Name=="@Browser"),"CarPlay browser launcher");
            if (page == "Phone")
            {
                s.panel.Navigate("Key 4");

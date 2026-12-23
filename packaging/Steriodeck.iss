@@ -1,4 +1,4 @@
-#define Version "0.9.0"
+#define Version "0.10.0"
 [Setup]
 AppId={{0642B8D3-B409-40C2-A1EA-1F3266ABBC8F}
 AppName=Steriodeck

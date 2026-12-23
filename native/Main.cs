@@ -13,7 +13,7 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 [assembly:AssemblyTitle("Steriodeck")]
 [assembly:AssemblyProduct("Steriodeck")]
-[assembly:AssemblyVersion("0.9.0.0")]
+[assembly:AssemblyVersion("0.10.0.0")]
 
 static class Program
 {
@@ -49,7 +49,7 @@ static class Program
         }
     }
     public static string Root = AppDomain.CurrentDomain.BaseDirectory;
-    public static bool PlayExit;
+    public static bool PlayExit,Reset;
     public static bool Portable=File.Exists(Path.Combine(Root,"portable.flag"));
     public static string Data=Portable?Path.Combine(Root,"Data"):Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Steriodeck");
     [STAThread]
@@ -62,7 +62,9 @@ static class Program
         };
         try
         {
-            return Start(args);
+            int result=Start(args);
+            if(Reset)System.Diagnostics.Process.Start(Assembly.GetExecutingAssembly().Location);
+            return result;
         }
         catch (Exception ex)
         {
@@ -84,7 +86,8 @@ static class Program
         var wait=System.Threading.ThreadPool.RegisterWaitForSingleObject(signal,(o,t)=>shell.Dispatcher.BeginInvoke(new Action(shell.Restore)),null,-1,false);
         try{return app.Run(shell);}finally{
             wait.Unregister(null);
-            if(PlayExit)try{using(var wav=new MemoryStream(Asset("exit")))using(var audio=new System.Media.SoundPlayer(wav))audio.PlaySync();}catch(Exception){}
+            if(Reset)shell.ResetFiles();
+            else if(PlayExit)try{using(var wav=new MemoryStream(Asset("exit")))using(var audio=new System.Media.SoundPlayer(wav))audio.PlaySync();}catch(Exception){}
         }
         }
     }
@@ -228,7 +231,7 @@ partial class Shell : Window
         Loaded += Start;
         Closed += delegate
         {
-            closed = true;
+            closed = true;Words.Clear();
             CompositionTarget.Rendering -= Tick;
             poll.Stop();
             Local.Dispose();
@@ -288,7 +291,7 @@ partial class Shell : Window
                 return;
             }
             panel.InvalidateVisual();
-            poll.Interval = TimeSpan.FromMilliseconds(800);
+            poll.Interval = TimeSpan.FromMilliseconds(500);
             poll.Tick += Poll;
             poll.Start();
             Poll(null, null);
@@ -355,6 +358,7 @@ partial class Shell : Window
         if (!IsVisible || WindowState==WindowState.Minimized)
             return;
         SyncMedia();
+        SyncWords();
         panel.FrameMotion();
         FFT.Step();
         Animate(Delta());
@@ -427,6 +431,7 @@ partial class Shell : Window
         if(e.Key==Key.F8){FinishAs((Face+(System.Windows.Input.Keyboard.Modifiers==ModifierKeys.Shift?Models.Length-1:1))%Models.Length);return;}
         if(e.Key==Key.F9){ToggleBar();return;}
         if(e.Key==Key.F7){panel.Popup();return;}
+        if(e.Key==Key.L||e.Key==Key.V||e.Key==Key.Escape&&ShowMode!=0&&!Browsing){if(!e.IsRepeat)ShowScreen(e.Key==Key.L?(ShowMode==13?0:13):e.Key==Key.V?(ShowMode%13+1)%13:0);e.Handled=true;return;}
         if (ConsoleKey(e.Key))
         {
             e.Handled = true;
@@ -448,8 +453,8 @@ partial class Shell : Window
             panel.ActivateFocus();
             return;
         }
-        if (e.Key == Key.Space)
-            Do("Play");
+        if (e.Key == Key.Space && !e.IsRepeat)
+            Playback();
         if (e.Key == Key.Left)
             Do("Prev");
         if (e.Key == Key.Right)
@@ -668,6 +673,7 @@ partial class Shell : Window
                 Note("Disc ejected");
                 break;
             case "Display":
+                if(ShowMode!=0){ShowScreen(0);break;}
                 panel.Transition();
                 Display = (Display + 1) % 3;
                 Note(panel.ModeName(Display));

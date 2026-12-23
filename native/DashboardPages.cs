@@ -169,13 +169,14 @@ partial class PanelView
     }
     void GridPage()
     {
-        var apps = IsApple ? (Page == "Apps" ? new[] { "Phone", "Apple Music", "Maps", "Messages", "Music",
+        var apps = IsApple ? (Page == "Apps" ? new[] { "Phone", "Apple Music", "Maps", "Messages", "Browser",
                                                        "Podcasts", "Audiobooks", "Settings" }
                                              : new[] { "Calendar", "Weather", "Clock", "Alerts", "Sources",
-                                                       "Spotify", "YT Music", "Dashboard" })
+                                                       "Spotify", "YT Music", "Music" })
                            : new[] { "Maps",     "Music", "Spotify",  "YT Music", "Phone",   "Weather",
                                      "Calendar", "Clock", "Messages", "Alerts",   "Sources", "Settings" };
         if(!IsApple && Page=="More")apps=new[]{"Video","Browser","Audiobooks","Podcasts","Assistant","Settings","Maps","Dashboard"};
+        if(s.Face!=1&&s.Face!=2)for(int k=0;k<apps.Length;k++)if(apps[k]=="Browser"||apps[k]=="Video")apps[k]=apps[k]=="Browser"?"Music":"Sources";
         int cols = apps.Length / 2;
         for (int i = 0; i < apps.Length; i++)
         {
@@ -185,7 +186,7 @@ partial class PanelView
             Label(name, x - cell * .5, y + 66, IsApple ? 29 : 25, cell, true, Ink);
             Link(apps[i], x - cell * .45, y - 76, cell * .9, 182);
         }
-        if(s.Face==1||s.Face==2){Chip("Browser","Browser",60,426,240,58);Chip("Video","Video",898,426,240,58);}
+        if(s.Face==1||s.Face==2){if(!IsApple||Page!="Apps")Chip("Browser","Browser",60,426,240,58);Chip("Video","Video",898,426,240,58);}
         if (IsApple || s.Face==1)
         {
             Chip(Page == "Apps" ? "Next page" : "Previous page",
@@ -198,11 +199,7 @@ partial class PanelView
     {
         Map(14, 14, 665, 472, false);
         Box(694, 14, 492, 324, Card, 28);
-        if (!IsApple)
-            g.PushTransform(new ScaleTransform(.824, 1, 717, 40));
         Artwork(717, 40, 132);
-        if (!IsApple)
-            g.Pop();
         Label(SourceName(), 870, 43, 21, 291, false, Accent);
         Label(Title, 870, 78, 30, 290, false, Ink);
         Label(Artist, 870, 122, 24, 290, false, Ink);

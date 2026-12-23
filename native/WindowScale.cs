@@ -204,8 +204,8 @@ partial class PanelView
         {
             double x = s.Face == 11 ? 73 : 0;
             Grad(x, y, 1800 - x * 2, 66, "262628", "131315", 16);
-            Text("STERIODECK  •  DECK SELECTOR  [RESIZABLE]", x + 19, y + 13, 24, "F4F4F4");
-            Bind("Menu", x + 8, y, 565, 54);
+            Text("STERIODECK  •  "+Shell.Models[s.Face].ToUpperInvariant(), x + 19, y + 13, 22, "F4F4F4",385-x);
+            Bind("Menu", x + 8, y, 400-x, 54);
             double right = 1744 - x;
             Line(right - 72, -23, right - 52, -23, "EEEEEE", 2);
             Line(right - 9, -43, right + 9, -25, "EEEEEE", 2);

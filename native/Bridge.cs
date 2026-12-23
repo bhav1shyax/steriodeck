@@ -14,6 +14,14 @@ class Track
     public string Title = "", Artist = "", Album = "", Source = "";
     public byte[] Art;
     public double Time, Duration;
+    internal long TimelineStart;
+    internal double Rate=1;
+    internal double Position {
+        get {
+            if(!Playing||Duration<=0||TimelineStart==0)return Time;
+            return Math.Min(Duration,Time+Rate*Math.Min(1.2,(System.Diagnostics.Stopwatch.GetTimestamp()-TimelineStart)/(double)System.Diagnostics.Stopwatch.Frequency));
+        }
+    }
     public bool Playing, CanPlay, CanNext, CanPrev, CanSeek;
     public bool Shuffle, Repeat, CanShuffle, CanRepeat;
 }
@@ -106,6 +114,7 @@ class Bridge
                 v.Time += Math.Max(0, (DateTimeOffset.Now - t.LastUpdatedTime).TotalSeconds) *
                           (info.PlaybackRate ?? 1);
             v.Time = Math.Max(0, Math.Min(v.Duration, v.Time));
+            v.TimelineStart=System.Diagnostics.Stopwatch.GetTimestamp();v.Rate=info.PlaybackRate??1;
             if (meta != null)
             {
                 v.Title = meta.Title ?? "";

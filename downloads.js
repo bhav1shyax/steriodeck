@@ -12,7 +12,7 @@
     if (size) size.textContent = size.textContent.split(' · ')[0] + ' · ' + (asset.size / 1e6).toFixed(asset.size < 1e7 ? 1 : 0) + ' MB'
   }
   function refresh(releases) {
-    let win = '0.9.0', linux = '0.8.1'
+    let win = '0.10.0', linux = '0.8.1'
     const windows = links.filter(a => a.href.includes('/download/v' + win + '/'))
     const linuxLink = links.find(a => a.href.endsWith('-Linux.tar.gz'))
     const winNotes = links.find(a => a.href.endsWith('/tag/v' + win))

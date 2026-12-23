@@ -5,7 +5,7 @@ try {
  $fx="$env:windir\Microsoft.NET\Framework\v4.0.30319"
  $dest=New-Item -ItemType Directory -Force "..\dist\build\$Arch"
  $flags=@('/nologo','/target:winexe',"/platform:$Arch",'/optimize+','/codepage:65001',"/out:$dest\Steriodeck.exe",'/win32icon:assets\Steriodeck.ico','/resource:assets\Steriodeck.png,logo','/resource:assets\Steriodeck.ico,icon')
- foreach($lib in 'WPF\PresentationCore','WPF\PresentationFramework','WPF\WindowsBase','System.Xaml','System.Runtime','System.Threading.Tasks','System.Runtime.WindowsRuntime','System.Runtime.InteropServices.WindowsRuntime','netstandard'){
+ foreach($lib in 'WPF\PresentationCore','WPF\PresentationFramework','WPF\WindowsBase','System.Web.Extensions','System.Xaml','System.Runtime','System.Threading.Tasks','System.Runtime.WindowsRuntime','System.Runtime.InteropServices.WindowsRuntime','netstandard'){
   $flags+="/reference:$fx\$lib.dll"
  }
  $flags+="/reference:packages\Windows.winmd","/resource:assets\chassis.png,chassis"

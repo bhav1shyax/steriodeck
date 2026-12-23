@@ -52,7 +52,7 @@ partial class PanelView
         Grad(r.X, r.Y, r.Width, r.Height, apple ? "302839" : "5A1E2C", "0C111A");
         if (blurred != null)
         {
-            g.DrawImage(blurred, r);
+            g.DrawRectangle(new ImageBrush(blurred){Stretch=Stretch.UniformToFill},null,r);
             Box(r.X, r.Y, r.Width, r.Height, "80000000");
         }
         g.Pop();
@@ -161,7 +161,7 @@ partial class PanelView
             bool apple = s.Scene == 1;
             Rect crop = apple ? R(1051, 343, 1333, 520) : R(1010, 300, 1469, 588);
             double scale = 363 / crop.Height, x = (width - crop.Width * scale) / 2;
-            ImagePart(ProjectArt(apple), crop, R(x, 48, crop.Width * scale, 363), 18);
+            Box(x,48,crop.Width*scale,363,"05080D",18);
             var old = surface;
             surface = ProjectArt(apple);
             g.PushTransform(new MatrixTransform(scale, 0, 0, scale, x - crop.X * scale, 48 - crop.Y * scale));

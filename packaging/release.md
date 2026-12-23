@@ -1,14 +1,16 @@
-## Steriodeck 0.9.0 for Windows
+## Steriodeck 0.10.0 for Windows
 
-**Run without setup** by extracting a Portable ZIP to a writable folder and opening Steriodeck.exe. Keep portable.flag and the DLLs beside it. Choose x64 or x86 for Windows 10 1809 and newer. Legacy is a 32-bit compatibility build for Windows 7 SP1 through older Windows 10 versions. All three require .NET Framework 4.8. Run CodecSetup.exe for optional FFmpeg support.
+- Play or pause with the green title-bar key on all 24 receivers. In deck-only mode use Space or the first item in the right-click menu.
+- Press **V** to cycle through 12 new visualizers, or choose one under **F7 → Visualizers**. Click the display or press Escape to return.
+- Press **L** for synchronized lyrics. Place a matching .lrc beside the track (Song.flac and Song.lrc), or use embedded timestamped lyrics or ID3 SYLT with millisecond timing. Adjust timing in **F7 → Settings → Lyrics offset**.
+- Enable **F7 → Settings → Online lyrics** to look up missing timed lyrics with LRCLIB. This shares title, artist and duration when available. No music file is sent. For YouTube Music and other Windows players, select the Windows source. Timing depends on the app publishing an accurate media session and a matching synced recording. Legacy Windows lacks this integration.
+- **F7 → Appearance** follows Windows or selects a light or dark menu. **Restore defaults** restarts the player and clears settings, favourites, EQ presets and remembered folder. Music files and browser data stay on disk.
+- Both simulated dashboards have new scalable icons and corrected artwork proportions. CarPlay has a Browser tile on page one. On modern Windows, WebView2 is required for browsing.
 
-**Windows 7 without SP1** can try the separate Lite-Win7 executable for local MP3 and WAV files with .NET 3.5 and Windows media components. Lite has a simple player without the full deck collection. Windows 7 testing is pending.
+### Downloads
 
-- Explore 24 faces including C90 Cassette, Aurum and Crystal open reels, Pacific, Monza, Cobalt, Ember and Reference.
-- Reopen your music folder, change dashboard wallpaper and adjust deck sounds or 10-second crossfades via F7.
-- Open a local video on the dashboard or a detachable screen. Codec support varies. FFmpeg conversion can take time and disk space.
-- Open the Chromium browser on a dashboard and keep listening as you change decks. Requires a modern Windows build and Microsoft Edge WebView2 Runtime. Streaming services may restrict playback.
+Use Setup x64 or x86 or extract a Portable ZIP to a writable folder and open Steriodeck.exe. Keep portable.flag and the DLLs with it. Use CodecSetup.exe for optional FFmpeg support. Full versions require .NET Framework 4.8. Choose Legacy for Windows 7 SP1 through Windows 10 before 1809. Windows 7 remains unverified. Lite-Win7 is the separate basic MP3 and WAV player without full deck features.
 
-The [Linux beta remains on 0.8.0](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Linux.tar.gz) with 16 layouts.
+The [Linux live input beta](https://github.com/bhav1shyax/steriodeck/releases/tag/v0.8.1-linux-beta) remains at 0.8.1.
 
-Windows binaries are unsigned. The self-signed certificate verifies the checksum manifest only. See the README for verification instructions.
+Windows binaries are unsigned. The self-signed certificate verifies the checksum manifest only.

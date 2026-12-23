@@ -33,6 +33,7 @@ partial class Shell {
         movie.PlayFile(f.FileName);
     }
     internal void ShowMedia(bool browser){
+        ShowScreen(0);
         if(browser && !DashboardFace){Note("OPEN CARPLAY OR ANDROID AUTO");return;}
         if(browser){
 #if LEGACY
@@ -55,7 +56,7 @@ partial class Shell {
     }
     internal void SyncMedia(){
         if(web==null&&movie==null)return;
-        bool dock=DashboardFace&&!Browsing&&!Standby;
+        bool dock=DashboardFace&&!Browsing&&!Standby&&ShowMode==0;
         if(web!=null)web.Align(dock);
         if(movie!=null)movie.Align(!DashboardFace||dock);
     }
@@ -132,7 +133,8 @@ class ScreenWindow:Window {
     internal void PlayFile(string file){
         source=file;video.Source=new Uri(file);video.Play();playing=true;
     }
-    void Toggle(){
+    internal bool IsPlaying{get{return playing;}}
+    internal void Toggle(){
         if(playing)video.Pause();else{if(ended){video.Position=TimeSpan.Zero;ended=false;}video.Play();}
         playing=!playing;
     }

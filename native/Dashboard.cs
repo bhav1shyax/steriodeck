@@ -238,49 +238,41 @@ partial class PanelView
     void AppIcon(string name, double x, double y, double size)
     {
         
-        string glyph = "\uE8B7", a = "4387FB", b = "0C53CC";
+        string a = "4387FB", b = "0C53CC";
         switch (name)
         {
-        case "Browser":glyph="\uE774";a="009ACC";b="153FEA";break;
-        case "Video":glyph="\uE714";a="FF5C54";b="AC0C36";break;
+        case "Browser":a="009ACC";b="153FEA";break;
+        case "Video":a="FF5C54";b="AC0C36";break;
         case "Maps":
-            glyph = "\uE707";
             a = "52D595";
             b = "1687CB";
             break;
         case "Music":
         case "Apple Music":
-            glyph = "\uE8D6";
             a = "FF7087";
             b = "F31447";
             break;
         case "Phone":
-            glyph = "\uE717";
             a = "64EB80";
             b = "0BBB44";
             break;
         case "Messages":
-            glyph = "\uE8BD";
             a = "70E886";
             b = "10C45F";
             break;
         case "Weather":
-            glyph = "\uE753";
             a = "45BDFF";
             b = "1954D0";
             break;
         case "Calendar":
-            glyph = "\uE787";
             a = "FF9862";
             b = "ED4D37";
             break;
         case "Clock":
-            glyph = "\uE823";
             a = "4A4C58";
             b = "050509";
             break;
         case "Settings":
-            glyph = "\uE713";
             a = "A8B1BF";
             b = "495465";
             break;
@@ -291,27 +283,22 @@ partial class PanelView
             a = b = "FF1033";
             break;
         case "Podcasts":
-            glyph = "\uE720";
             a = "D982FA";
             b = "8D2BDC";
             break;
         case "Audiobooks":
-            glyph = "\uE736";
             a = "FFBC45";
             b = "FF720C";
             break;
         case "Alerts":
-            glyph = "\uEA8F";
             a = "FE9E46";
             b = "E85335";
             break;
         case "Dashboard":
-            glyph = "\uE8A9";
             a = "4AC8C8";
             b = "057D92";
             break;
         case "Assistant":
-            glyph = "\uE720";
             break;
         }
         double r = size / 2;
@@ -337,10 +324,7 @@ partial class PanelView
             g.DrawEllipse(null, new Pen(Brushes.White, size * .036), new Point(x, y), r * .64, r * .64);
             Symbol("\uE768", x, y, size * .34, "FFFFFF");
         }
-        else if (name == "Maps" && IsApple)
-            ImagePart(surface, R(1070, 495, 59, 60), R(x - r, y - r, size, size), size * .22);
-        else
-            Symbol(glyph, x, y, size * .56, "FFFFFF");
+        else LauncherArt(name,x,y,size);
         
     }
     void Link(string item, double x, double y, double w, double h)

@@ -39,6 +39,9 @@ partial class Shell
     internal ContextMenu BuildMenu(){
         ClosePanel();
         var menu=new ContextMenu {PlacementTarget=panel,FontFamily=new FontFamily("Segoe UI"),FontSize=14};
+        menu.Items.Add(Entry(PlayingNow?"Pause    Space":"Play    Space",Playback));
+        menu.Items.Add(Entry(ShowMode==13?"Hide lyrics    L":"Synced lyrics    L",()=>ShowScreen(ShowMode==13?0:13)));
+        MenuStyle(menu);
         menu.Items.Add(Entry("Next deck    F8",()=>FinishAs((Face+1)%Models.Length)));
         menu.Items.Add(Entry(HeaderHidden?"Show title bar    F9":"Hide title bar    F9",ToggleBar));
         menu.Items.Add(Entry(Widget?"Leave desktop widget":"Desktop widget",ToggleWidget));
@@ -46,7 +49,7 @@ partial class Shell
         if(movie!=null)menu.Items.Add(Entry("Show video",()=>ShowMedia(false)));
         if(Face==1||Face==2)menu.Items.Add(Entry("Browser",()=>ShowMedia(true)));
         menu.Items.Add(new Separator());
-        foreach(var page in new[]{"Decks","Music","Source","Equalizer","Sound","Calibration","Display","Input","Output","System EQ","Signal","Settings","Help"}){
+        foreach(var page in new[]{"Visualizers","Decks","Music","Source","Equalizer","Sound","Calibration","Display","Input","Output","System EQ","Signal","Settings","Help"}){
             var parent=new MenuItem {Header=page};
             parent.Items.Add("Loading");
             parent.SubmenuOpened+=(o,e)=>{
@@ -73,6 +76,7 @@ partial class Shell
         if(Face==11||Skin==1)menu.Items.Add(Entry("Change dashboard",()=>Do("Mode")));
         menu.Items.Add(Entry(Expanded?"Hide rack":"Open rack",()=>Do("Rack")));
         menu.Items.Add(Entry("In-deck menu    F10",Menu));
+        menu.Items.Add(Entry("Restore defaults…",RestoreDefaults));
         menu.Items.Add(Entry("Minimize",()=>Do("Hide")));
         menu.Items.Add(Entry("Exit",Close));
         return menu;
@@ -91,6 +95,17 @@ partial class PanelView{
     internal void Popup(){s.BuildMenu().IsOpen=true;}
     void QuickKeys(){
         double x=s.Face>=10?1130:1240;
+        double center=492;
+        Grad(center-71,-61,142,52,"306557","133633",10);
+        if(s.PlayingNow){
+            Box(center-49,-45,6,21,"8AFFDC",1);
+            Box(center-37,-45,6,21,"8AFFDC",1);
+        }else{
+            g.PushTransform(new TranslateTransform(center-48,-46));
+            g.DrawGeometry(C("8AFFDC"),null,Geometry.Parse("M0 0 L19 11 L0 22 Z"));g.Pop();
+        }
+        Text(s.PlayingNow?"PAUSE":"PLAY",center-22,-49,21,"EBFFFA",80,true);
+        Bind("Play / pause",center-71,-61,142,52);
         string[] keys={"Previous deck","Next deck","Settings","Hide bar"};
         string[] titles={"‹","›","SET","⌃"};
         for(int i=0;i<4;i++){
@@ -103,7 +118,7 @@ partial class PanelView{
     readonly System.Diagnostics.Stopwatch opening=new System.Diagnostics.Stopwatch();
     double swipe,parallax,travel;
     bool TouchScreen(Point p){
-        return !s.Browsing && !s.Standby && (s.Face==1||s.Face==2||s.Face==11&&s.Scene!=0) && ScreenRect(s.Face).Contains(p);
+        return s.ShowMode==0 && !s.Browsing && !s.Standby && (s.Face==1||s.Face==2||s.Face==11&&s.Scene!=0) && ScreenRect(s.Face).Contains(p);
     }
     bool Swipe(Point p){
         if(!TouchScreen(anchor)||pressed==null || pressed.Name=="Seek" || pressed.Name=="Volume" || pressed.Name=="@Pan map")return false;
