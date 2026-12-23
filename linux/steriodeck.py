@@ -485,7 +485,7 @@ class Receiver(QWidget):
             self.target.fill(0)
             self.level.fill(0)
         self.bands+=(self.target-self.bands)*.28
-        self.meter+=(self.level-self.meter)*.16
+        self.meter+=(self.level-self.meter)*.32
         # A peak holds for about half a second, then falls.
         for now,top,age in ((self.bands,self.peaks,self.age),(self.meter,self.held,self.heldAge)):
             rise=now>=top
