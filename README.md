@@ -19,7 +19,7 @@ Watch the needles move with your music, unfold a second screen, or put the album
 | Portable x86 | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-x86.zip) |
 | Portable Legacy | [Download ZIP](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Portable-Legacy.zip) |
 | Windows 7 Lite | [Standalone MP3 and WAV player](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/Steriodeck-0.9.0-Lite-Win7.exe) |
-| Linux beta | **[Portable archive](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.0/Steriodeck-0.8.0-Linux.tar.gz)** |
+| Linux beta | **[Portable archive](https://github.com/bhav1shyax/steriodeck/releases/download/v0.8.1-linux-beta/Steriodeck-0.8.1-Linux.tar.gz)** |
 
 **Windows** requires [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) or later.
 
@@ -27,7 +27,7 @@ Windows 7 SP1 and later systems before Windows 10 version 1809 use a compatibili
 
 **Portable Windows** · Extract to a writable folder and run Steriodeck.exe with portable.flag alongside it. Full builds need .NET Framework 4.8. Use Legacy before Windows 10 1809. Without Windows 7 SP1, try the experimental Lite EXE with .NET 3.5. Run CodecSetup.exe for optional FFmpeg in full builds.
 
-**Linux beta 0.8.0** includes a local player, 16 deck layouts, queue, EQ, output selection and a widget. Extract and run `sh install.sh` from the linux folder. See [Linux requirements](linux/README.md). The dashboard is simplified. Windows system routing is unavailable. Native Linux validation is pending.
+**Linux beta 0.8.1** adds [live input by @istoff](https://github.com/bhav1shyax/steriodeck/pull/1). Press F7 to route a playing app or line-in through the EQ. The beta includes a local player, 16 deck layouts, queue, EQ, output selection and a widget. Extract and run `sh install.sh` from the linux folder. See [Linux requirements](linux/README.md). The dashboard is simplified. Windows system routing is unavailable. Native Linux validation is pending.
 
 The Windows installers are unsigned, so Windows may show an unknown publisher warning. [Compare the SHA-256 checksum](https://github.com/bhav1shyax/steriodeck/releases/download/v0.9.0/SHA256SUMS.txt) before running Setup. Install one edition, then launch **Steriodeck** from Start or the optional desktop shortcut.
 
