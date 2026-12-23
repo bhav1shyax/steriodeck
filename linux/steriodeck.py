@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Steriodeck Linux player."""
 import json
+import math
 import os
 import queue
 import random
@@ -13,8 +14,8 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import Qt, QRectF, QTimer, QSettings
-from PySide6.QtGui import QColor, QPainter, QFont, QPixmap, QCursor, QIcon, QFontDatabase
+from PySide6.QtCore import Qt, QRectF, QPointF, QTimer, QSettings
+from PySide6.QtGui import QColor, QPainter, QFont, QPixmap, QCursor, QIcon, QFontDatabase, QImage, QPen
 from PySide6.QtWidgets import QApplication, QWidget, QMenu, QFileDialog, QMessageBox
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
@@ -26,6 +27,9 @@ HZ = [32,63,125,250,500,1000,2000,4000,8000,16000]
 CURVES = {'Flat':[0]*10,'Rock':[4,4,2,0,-2,-1,1,3,4,3],'Pop':[-1,0,1,2,3,4,3,1,0,-1],
           'Bass':[6,7,5,2,0,0,0,0,0,0],'Club':[5,5,3,0,-1,-2,1,3,5,5],'Voice':[-4,-3,-2,0,3,4,3,1,-2,-3]}
 ALIGN = Qt.AlignmentFlag.AlignCenter
+VIEWS = ['Spectrum','Mirror','Levels','Peak Hold','Split Stereo','Dot Matrix','VU Meters','LED Meters','Waveform','Constant Q']
+GRAPHS = {'Waveform':'showwaves=s={w}x{h}:mode=cline:rate=30:colors=white:scale=sqrt',
+          'Constant Q':'showcqt=s={w}x{h}:fps=30:axis=0:sono_h=0:count=2'}
 
 def rect(line):
     return QRectF(*map(float,line.split(',')))
@@ -110,6 +114,51 @@ def nowPlaying(app,pids):
     except (AttributeError,TypeError,ValueError,IndexError,KeyError):
         pass
     return best
+
+class Scope:
+    """Draws the audio it is fed with an FFmpeg visualiser filter and keeps the newest grey frame."""
+    def __init__(self,key):
+        self.key=key
+        name,self.width,self.height=key
+        self.frame=None
+        self.closed=False
+        self.feed=queue.Queue(8)
+        graph=GRAPHS[name].format(w=self.width,h=self.height)+',format=gray'
+        self.job=subprocess.Popen(['ffmpeg','-nostdin','-v','error','-f','s16le','-ar','48000','-ac','2','-i','pipe:0',
+                                   '-filter_complex',graph,'-flush_packets','1','-f','rawvideo','pipe:1'],
+                                  stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+        threading.Thread(target=self.write,daemon=True).start()
+        threading.Thread(target=self.read,daemon=True).start()
+
+    def push(self,chunk):
+        try:self.feed.put_nowait(chunk)
+        except queue.Full:pass
+
+    def write(self):
+        try:
+            while not self.closed:
+                try:chunk=self.feed.get(timeout=.5)
+                except queue.Empty:continue
+                self.job.stdin.write(chunk)
+                self.job.stdin.flush()
+        except (OSError,ValueError):
+            pass
+
+    def read(self):
+        size=self.width*self.height
+        while True:
+            frame=self.job.stdout.read(size)
+            if len(frame)<size:break
+            self.frame=frame
+        self.job.wait()
+        for pipe in (self.job.stdin,self.job.stdout):
+            try:pipe.close()
+            except (OSError,ValueError):pass
+
+    def close(self):
+        # FFmpeg waits on its input and would not see a polite request to stop.
+        self.closed=True
+        if self.job.poll() is None:self.job.kill()
 
 class Stream:
     def __init__(self,path,offset,filters,label=None):
@@ -202,7 +251,7 @@ class Receiver(QWidget):
         self.muted=self.paused=self.repeat=self.shuffle=False
         self.queue=[]
         self.index=self.view=0
-        self.stream=self.sink=self.press=self.live=None
+        self.stream=self.sink=self.press=self.live=self.scope=self.wanted=None
         self.pending=b''
         self.done=False
         self.until=0
@@ -210,8 +259,14 @@ class Receiver(QWidget):
         self.device=QMediaDevices.defaultAudioOutput()
         self.boot=time.monotonic()
         self.logo=QPixmap(str(ROOT/"Steriodeck.png"))
-        self.bands=np.zeros(32)
+        self.bands=np.zeros((2,32))          # spectrum per channel, with the caps that hang above it
         self.target=self.bands.copy()
+        self.peaks=self.bands.copy()
+        self.age=self.bands.copy()
+        self.meter=np.zeros(2)               # loudness per channel, with its held peak
+        self.level=self.meter.copy()
+        self.held=self.meter.copy()
+        self.heldAge=self.meter.copy()
         self.bins=np.geomspace(1,1024,33).astype(int)
         self.eq=[0]*10
         self.effects=set()
@@ -240,6 +295,8 @@ class Receiver(QWidget):
         self.art=QPixmap(str(ROOT/'faces'/f'face{self.face}.webp'))
         self.heightUnits=self.art.height()-118
         self.tint=QColor({12:'#ffab45',9:'#64ffa1',3:'#ff6868',5:'#67aaff',8:'#99ffde'}.get(self.face,'#90eaff'))
+        dark=(6,19,32)
+        self.shades=[QColor(*[round(a+(b-a)*i/255) for a,b in zip(dark,self.tint.getRgb()[:3])]).rgb() for i in range(256)]
         self.layoutDeck(self.width())
         self.flash(name)
 
@@ -396,19 +453,44 @@ class Receiver(QWidget):
                         self.stop()
                     return
                 self.pending=chunk
-                samples=np.frombuffer(chunk,dtype='<i2')[::2]
-                spec=np.abs(np.fft.rfft(samples*np.hanning(len(samples)),2048))/33554432
-                self.target=np.clip((20*np.log10(np.maximum(1e-6,np.maximum.reduceat(spec,self.bins[:-1])))+66)/60,0,1)
+                self.draw(chunk)
+                frames=np.frombuffer(chunk[:len(chunk)//4*4],dtype='<i2').reshape(-1,2)
+                if len(frames):
+                    spec=np.abs(np.fft.rfft(frames*np.hanning(len(frames))[:,None],2048,axis=0))/33554432
+                    self.target=np.clip((20*np.log10(np.maximum(1e-6,np.maximum.reduceat(spec,self.bins[:-1],axis=0)))+66)/60,0,1).T
+                    loud=np.sqrt(np.mean(frames.astype(float)**2,axis=0))/32768
+                    self.level=np.clip((20*np.log10(np.maximum(1e-6,loud))+45)/45,0,1)
             written=self.io.write(self.pending[:self.sink.bytesFree()])
             if written<=0:return
             self.pending=self.pending[written:]
 
+    def draw(self,chunk):
+        """Send audio to the FFmpeg visualiser the display asked for, starting or replacing it as needed."""
+        if self.scope and self.scope.key!=self.wanted:
+            self.scope.close()
+            self.scope=None
+        if not self.wanted:return
+        if not self.scope:
+            try:self.scope=Scope(self.wanted)
+            except OSError:
+                self.view=0
+                return
+        self.scope.push(chunk)
+
     def refresh(self):
         self.pump()
         if self.isMinimized():return
-        if not self.stream and time.monotonic()>self.until+1 and self.bands.max()<.001:return
-        if not self.stream or self.paused:self.target.fill(0)
+        if not self.stream and time.monotonic()>self.until+1 and max(self.bands.max(),self.peaks.max(),self.held.max())<.001:return
+        if not self.stream or self.paused:
+            self.target.fill(0)
+            self.level.fill(0)
         self.bands+=(self.target-self.bands)*.28
+        self.meter+=(self.level-self.meter)*.16
+        # A peak holds for about half a second, then falls.
+        for now,top,age in ((self.bands,self.peaks,self.age),(self.meter,self.held,self.heldAge)):
+            rise=now>=top
+            age[:]=np.where(rise,0,age+1)
+            top[:]=np.where(rise,now,np.maximum(0,top-(age>35)*.015))
         self.update()
 
     def adjust(self,step):
@@ -485,8 +567,11 @@ class Receiver(QWidget):
         queueMenu=menu.addMenu('Queue')
         for i,item in enumerate(self.queue):
             queueMenu.addAction(item.name,lambda checked=False,i=i:self.start(i))
-        for label,key in [('Play / Pause','Play'),('Next','Next'),('Previous','Prev'),('Shuffle','Shuffle'),('Repeat','Repeat'),('Mute','Mute'),('Visualization','Display')]:
+        for label,key in [('Play / Pause','Play'),('Next','Next'),('Previous','Prev'),('Shuffle','Shuffle'),('Repeat','Repeat'),('Mute','Mute')]:
             menu.addAction(label,lambda checked=False,key=key:self.fire(key))
+        views=menu.addMenu('Visualization')
+        for i,name in enumerate(VIEWS):
+            views.addAction(('✓ ' if i==self.view else '')+name,lambda checked=False,i=i:self.switch(i))
         skins=menu.addMenu('Decks')
         for i,face in enumerate(FACES):skins.addAction(face[0],lambda i=i:self.choose(i))
         sound=menu.addMenu('Equalizer')
@@ -515,8 +600,7 @@ class Receiver(QWidget):
         elif key in ('Music','Disc','Open','Source'):self.openFiles()
         elif key=='Folder':self.folder()
         elif key in ('Display','Band','Mode','Tilt'):
-            self.view=(self.view+1)%3
-            self.flash(['Spectrum','Mirror','Levels'][self.view])
+            self.switch(self.view+1)
         elif key=='Preset':
             label=list(CURVES)[arg%6]
             self.eq=CURVES[label].copy()
@@ -531,6 +615,10 @@ class Receiver(QWidget):
             setattr(self,key.lower(),enabled)
             self.flash(key+(' ON' if enabled else ' OFF'))
         else:self.menu()
+
+    def switch(self,view):
+        self.view=view%len(VIEWS)
+        self.flash(VIEWS[self.view])
 
     def keyPressEvent(self,e):
         keys=Qt.Key
@@ -682,11 +770,76 @@ class Receiver(QWidget):
         bw=(w-start-w*.055)/32
         bh=h*(.258 if large else .64)
         top=h*(.48 if large else .1)
-        for i,v in enumerate(self.bands):
-            if self.view==1:v=self.bands[abs(i*2-31)]
-            if self.view==2:v=max(self.bands[(i//8)*8:(i//8+1)*8])
-            for j in range(12):
-                p.fillRect(QRectF(start+i*bw,top+bh*(11-j)/12,bw*.8,bh*.78/12),self.tint if j<v*12 else QColor('#182632'))
+        self.wanted=None
+        view=VIEWS[self.view]
+        panel=QRectF(start,top,bw*31.8,bh*.98)
+        dim,hot,back,pale,gold=QColor('#182632'),QColor('#ff5a4a'),QColor('#061320'),QColor('#f4fbff'),QColor('#ffe14a')
+        if view in GRAPHS:
+            # FFmpeg draws these. Ask for frames near the panel's size on screen and tint them to the deck.
+            ratio=self.width()/1800*self.devicePixelRatioF()
+            self.wanted=(view,*[max(48,min(640,round(side*ratio/16)*16)) for side in (panel.width(),panel.height())])
+            scope=self.scope
+            frame=scope.frame if scope and scope.key==self.wanted and self.stream else None
+            p.fillRect(panel,back)
+            if frame:
+                image=QImage(frame,scope.width,scope.height,scope.width,QImage.Format.Format_Indexed8)
+                image.setColorTable(self.shades)
+                p.drawImage(panel,image)
+        elif view=='VU Meters':
+            for k,name in enumerate('LR'):
+                box=QRectF(panel.x()+k*panel.width()*.51,panel.y(),panel.width()*.49,panel.height())
+                p.save()
+                p.setClipRect(box,Qt.ClipOperation.IntersectClip)
+                p.fillRect(box,back)
+                # The needle turns about a point below the window, far enough for the scale to span its width.
+                reach=box.width()*.44
+                rise=min(box.height()*.55,reach*.466)
+                length=(reach*reach+rise*rise)/(2*rise)
+                pivot=QPointF(box.center().x(),box.y()+box.height()*.2+length)
+                swing=math.asin(min(1,reach/length))
+                def along(turn,scale):
+                    return pivot+QPointF(math.sin(turn),-math.cos(turn))*length*scale
+                for n in range(11):
+                    p.setPen(QPen(hot if n>7 else self.tint,box.height()*.025))
+                    p.drawLine(along(swing*(n/5-1),1-.12*box.height()/length),along(swing*(n/5-1),1))
+                p.setPen(self.tint)
+                text(box.x(),box.y()+box.height()*.04,box.width()*.14,box.height()*.3,name)
+                p.setPen(QPen(pale,box.height()*.03))
+                p.drawLine(pivot,along(swing*(self.meter[k]*2-1),1))
+                p.restore()
+        elif view=='LED Meters':
+            count,row,label=24,panel.height()/2,panel.width()*.07
+            seg=(panel.width()-label)/count
+            for k,name in enumerate('LR'):
+                y=panel.y()+k*row
+                text(panel.x(),y+row*.1,label,row*.7,name)
+                peak=min(count-1,int(self.held[k]*count)) if self.held[k]>.03 else -1
+                for j in range(count):
+                    lit=j<self.meter[k]*count
+                    p.fillRect(QRectF(panel.x()+label+j*seg,y+row*.15,seg*.75,row*.6),gold if j==peak else (hot if j>=count-4 else self.tint) if lit else dim)
+        elif view=='Dot Matrix':
+            rows=7
+            high=panel.height()/rows
+            count=min(32,max(8,int(panel.width()/high)))
+            wide=panel.width()/count
+            cols=np.maximum.reduceat(self.bands.max(0),np.linspace(0,32,count+1).astype(int)[:-1])
+            p.setPen(Qt.PenStyle.NoPen)
+            for i,v in enumerate(cols):
+                for j in range(rows):
+                    p.setBrush(self.tint if j<v*rows else dim)
+                    p.drawRoundedRect(QRectF(panel.x()+i*wide+wide*.11,panel.y()+(rows-1-j)*high+high*.11,wide*.78,high*.78),high*.18,high*.18)
+            p.setPen(self.tint)
+        else:
+            left,right=self.bands
+            if view=='Mirror':cols=left[np.abs(np.arange(32)*2-31)]
+            elif view=='Levels':cols=np.repeat(left.reshape(4,8).max(1),8)
+            elif view=='Split Stereo':cols=np.concatenate([left.reshape(16,2).max(1)[::-1],right.reshape(16,2).max(1)])
+            else:cols=left
+            caps=self.peaks[0] if view=='Peak Hold' else np.zeros(32)
+            for i,v in enumerate(cols):
+                cap=min(11,int(caps[i]*12)) if caps[i]>.05 else -1
+                for j in range(12):
+                    p.fillRect(QRectF(start+i*bw,top+bh*(11-j)/12,bw*.8,bh*.78/12),gold if j==cap else self.tint if j<v*12 else dim)
         if not large:text(0,h*.71,area,h*.14,'<<     PLAY / PAUSE     >>')
         p.fillRect(QRectF(w*.04,h*.95,w*.92,h*.02),QColor('#1a3548'))
         if self.stream and self.stream.duration:
@@ -698,6 +851,7 @@ class Receiver(QWidget):
         self.update()
 
     def closeEvent(self,e):
+        if self.scope:self.scope.close()
         self.endLive()
         self.stop()
         e.accept()
