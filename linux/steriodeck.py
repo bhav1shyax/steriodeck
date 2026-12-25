@@ -654,7 +654,8 @@ class Receiver(QWidget):
         actions={keys.Key_F1:self.folder,keys.Key_F7:self.menu,keys.Key_F8:lambda:self.choose(self.face+1),
                  keys.Key_F9:self.bar,keys.Key_Space:self.play,keys.Key_Right:lambda:self.skip(1),
                  keys.Key_Left:lambda:self.skip(-1),keys.Key_Up:lambda:self.adjust(4),
-                 keys.Key_Down:lambda:self.adjust(-4),keys.Key_M:lambda:self.fire('Mute')}
+                 keys.Key_Down:lambda:self.adjust(-4),keys.Key_M:lambda:self.fire('Mute'),
+                 keys.Key_V:lambda:self.switch(self.view+1)}
         if e.key() in actions:actions[e.key()]()
 
     def wheelEvent(self,e):
