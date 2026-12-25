@@ -176,7 +176,7 @@ class Stream:
     def close(self):
         self.cancel.set()
         if self.job and self.job.poll() is None:
-            self.job.terminate()
+            self.job.kill()
 
     def send(self,chunk):
         while not self.cancel.is_set():
@@ -202,7 +202,7 @@ class Stream:
             with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as job:
                 self.job=job
                 if self.cancel.is_set():
-                    job.terminate()
+                    job.kill()
                     return
                 if not self.live:threading.Thread(target=self.metadata,args=(path,),daemon=True).start()
                 while not self.cancel.is_set():
