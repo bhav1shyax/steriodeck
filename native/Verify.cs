@@ -104,6 +104,13 @@ partial class Verify
             Check(words.At(.8)==-1 && words.At(.91)==0 && words.At(2.2)==1 && words.At(4.41)==2 && words.At(1)==0,"Timed lyrics, repeat timestamps, offset and rewind");
             var hitSong=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Lyrics.Result>("{\"trackName\":\"Track\",\"artistName\":\"Band\",\"duration\":200}");
             Check(Lyrics.MatchTrack(hitSong,"Track","Band",200)&&!Lyrics.MatchTrack(hitSong,"Track","Other",200)&&!Lyrics.MatchTrack(hitSong,"Track","Band",223),"Lyric recording match");
+            hitSong.syncedLyrics="[00:00]v1:Test";
+            Check(Lyrics.Parse(hitSong.syncedLyrics)[0].Words=="Test" && Lyrics.FindRecording(new[]{hitSong},"Track","",201)==hitSong && Lyrics.FindRecording(new[]{hitSong,hitSong},"Track","",200)==null,"Missing artist requires a unique timed recording");
+            s.Local.FadeSeconds=0;
+            Check(!s.Local.Crossfade && s.Local.FadeLength(90)==0,"Crossfade disabled");
+            s.Local.FadeSeconds=17;
+            Check(s.Local.FadeLength(100)==17 && s.Local.FadeLength(10)==4.5f,"Crossfade duration and short tracks");
+            s.Local.FadeSeconds=10;
             s.Theme=2;
             var dark=s.BuildMenu();
             s.Theme=1;
@@ -428,6 +435,10 @@ partial class Verify
    {
        s.FinishAs(id);
        Shot(s, "Idle" + id);
+       s.ShowMode=2;
+       s.panel.InvalidateVisual();s.UpdateLayout();
+       Check(s.panel.Hits.Any(z=>z.Name=="Return to deck"),"Integrated meter "+id);
+       s.ShowMode=0;
        if (id == 11)
        {
            foreach(int scene in new[]{1,2})
@@ -450,11 +461,12 @@ partial class Verify
        s.SizePanel();
        s.MessageUntil = DateTime.MinValue;
        if(mode==2){
+           s.panel.Navigate("Music");
            for(int n=1;n<=13;n++){
                s.Words.Lines=Lyrics.Parse("[00:10.00]A signal in the night\n[00:21.00]We follow the sound\n[00:24.00]All the way home");
                for(int i=0;i<40;i++)s.FFT.Bars[i]=(float)(.3+.23*Math.Sin(i*.44)+.12*Math.Cos(i*1.37));
                s.ShowMode=n;Shot(s,"Mode"+n);
-               Check(s.panel.Hits.Any(h=>h.Name=="Return to deck"),"Display mode "+n);
+               Check(s.panel.Hits.Any(h=>h.Name=="Return to deck") && (n==13||s.panel.Hits.Any(h=>h.Name=="Play")),"Display mode "+n);
            }
            s.ShowMode=0;
        }

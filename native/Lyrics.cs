@@ -31,6 +31,7 @@ internal sealed class Lyrics {
             var marks=stamp.Matches(row);
             if(marks.Count==0)continue;
             var words=Regex.Replace(stamp.Replace(row,""),@"<\d+:\d+[.]\d+>","").Trim();
+            words=Regex.Replace(words,@"(?i)^v[0-9]{1,2}:\s*","");
             foreach(Match m in marks){
                 double time=60*int.Parse(m.Groups[1].Value)+int.Parse(m.Groups[2].Value)+
                     .001*int.Parse(m.Groups[3].Value.PadRight(3,'0'))-shift;
@@ -59,6 +60,14 @@ internal sealed class Lyrics {
     internal static bool MatchTrack(Result hit,string title,string artist,double duration){
         return hit!=null && Normal(artist)!="" && Normal(title)!="" && Normal(hit.artistName)==Normal(artist)
             && Normal(hit.trackName)==Normal(title) && (duration<=0||Math.Abs(hit.duration-duration)<=3);
+    }
+    internal static Result FindRecording(Result[] hits,string title,string artist,int duration){
+        if(hits==null||Normal(title)=="")return null;
+        var valid=hits.Where(h=>h!=null && !String.IsNullOrWhiteSpace(h.syncedLyrics) &&
+            (artist!=""?MatchTrack(h,title,artist,duration):
+            duration>0 && Normal(h.trackName)==Normal(title) && Math.Abs(h.duration-duration)<=2)).ToArray();
+        if(artist=="" && valid.Length!=1)return null;
+        return valid.OrderBy(h=>Math.Abs(h.duration-duration)).FirstOrDefault();
     }
     internal async void Update(Track track,string file,bool online){
         string title=track.Title??"",artist=track.Artist??"";
@@ -98,18 +107,34 @@ internal sealed class Lyrics {
             if(split>0&&(artist==""||Normal(artist)==Normal(title.Substring(0,split)))){
                 artist=title.Substring(0,split);title=title.Substring(split+3);
             }
-            if(artist==""||title==""){Status="Track title and artist required";return;}
+            if(title==""||artist==""&&duration<=0){Status="Waiting for artist or duration";return;}
             await Task.Delay(500,token);
             using(var client=new WebClient()){
                 client.Encoding=Encoding.UTF8;
-                client.Headers[HttpRequestHeader.UserAgent]="Steriodeck/0.10.0 (https://github.com/bhav1shyax/steriodeck)";
+                client.Headers[HttpRequestHeader.UserAgent]="Steriodeck/0.11.0 (https://github.com/bhav1shyax/steriodeck)";
                 string url="https://lrclib.net/api/get?track_name="+Uri.EscapeDataString(title)+"&artist_name="+Uri.EscapeDataString(artist);
                 if(duration>0)url+="&duration="+duration;
                 using(token.Register(client.CancelAsync)){
-                    var json=await client.DownloadStringTaskAsync(url);
+                    var parser=new JavaScriptSerializer();
+                    if(artist!=""){
+                        try{
+                            var json=await client.DownloadStringTaskAsync(url);
+                            if(token.IsCancellationRequested)return;
+                            var hit=parser.Deserialize<Result>(json);
+                            if(MatchTrack(hit,title,artist,duration))Lines=Parse(hit.syncedLyrics);
+                        }catch(WebException ex){
+                            var response=ex.Response as HttpWebResponse;
+                            if(response==null||response.StatusCode!=HttpStatusCode.NotFound)throw;
+                            response.Dispose();
+                        }
+                    }
+                    if(token.IsCancellationRequested||Lines.Length>0)return;
+                    var query="https://lrclib.net/api/search?track_name="+Uri.EscapeDataString(title);
+                    if(artist!="")query+="&artist_name="+Uri.EscapeDataString(artist);
+                    var results=parser.Deserialize<Result[]>(await client.DownloadStringTaskAsync(query));
                     if(token.IsCancellationRequested)return;
-                    var hit=new JavaScriptSerializer().Deserialize<Result>(json);
-                    if(MatchTrack(hit,title,artist,duration))Lines=Parse(hit.syncedLyrics);
+                    var candidate=FindRecording(results,title,artist,duration);
+                    if(candidate!=null)Lines=Parse(candidate.syncedLyrics);
                     Status="No matching synced lyrics";
                 }
             }

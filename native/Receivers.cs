@@ -26,7 +26,7 @@ partial class PanelView
         }
         led = "9DEBFF";
         Pixels(s.Muted ? "MUTE" : "VOL " + s.Percent, 1580, 481, 3.25, 8);
-        if (s.Display == 2)
+        if (Visualizing || s.Display == 2)
             Trace(1772, 442, 496, 60);
         else
             for (int i = 0; i < 19; i++)
@@ -96,7 +96,7 @@ partial class PanelView
         }
         Readout(Title, 1468, 465, 3.05, 27);
         Pixels(s.Display == 1 ? s.Now.Album : Artist, 1468, 504, 3.45, 24);
-        if (s.Display == 2)
+        if (Visualizing || s.Display == 2)
             Trace(1466, 543, 505, 25);
         else
             Pixels(s.Display == 1 ? Times + "  VOL " + s.Percent

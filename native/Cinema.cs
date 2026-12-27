@@ -56,7 +56,7 @@ partial class Shell {
     }
     internal void SyncMedia(){
         if(web==null&&movie==null)return;
-        bool dock=DashboardFace&&!Browsing&&!Standby&&ShowMode==0;
+        bool dock=DashboardFace&&!Browsing&&!Standby&&ShowMode!=PanelView.Verse;
         if(web!=null)web.Align(dock);
         if(movie!=null)movie.Align(!DashboardFace||dock);
     }

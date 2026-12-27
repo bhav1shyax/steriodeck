@@ -64,7 +64,10 @@ partial class Shell {
             var a=File.ReadAllLines(file);
             if(a.Length<16)return;
             Local.Shuffle=a[3]=="True";Local.Repeat=a[4]=="True";KeysOn=a[5]=="True";ExitOn=a[6]=="True";
-            Local.Crossfade=a[7]=="True";FineBands=a[8]=="True";
+            Local.Crossfade=a[7]=="True";
+            int sec;
+            if(a.Length>17 && int.TryParse(a[17],out sec))Local.FadeSeconds=Math.Max(0,Math.Min(30,sec));
+            FineBands=a[8]=="True";
             panel.RestorePaper(new[]{a[9],a[10],a[11],a[12],a[13]});
             if(Face==11||Skin==1)Scene=Math.Abs(int.Parse(a[14])%3);
             FlipOpen=a[15]=="True" && Skin==1;
@@ -88,7 +91,7 @@ partial class Shell {
             File.WriteAllLines(Path.Combine(Program.Data,"session.txt"),new[]{
                 Folder,Local.Files.Count>Local.Index&&Local.Index>=0?Local.Files[Local.Index]:"",IsLocal.ToString(),
                 Local.Shuffle.ToString(),Local.Repeat.ToString(),KeysOn.ToString(),ExitOn.ToString(),
-                Local.Crossfade.ToString(),FineBands.ToString(),a[0],a[1],a[2],a[3],a[4],Scene.ToString(),FlipOpen.ToString(),String.Join("|",stars)});
+                Local.Crossfade.ToString(),FineBands.ToString(),a[0],a[1],a[2],a[3],a[4],Scene.ToString(),FlipOpen.ToString(),String.Join("|",stars),Local.FadeSeconds.ToString()});
         }catch(Exception){}
         CloseMedia();
         if(ExitOn)Program.PlayExit=true;
@@ -101,7 +104,7 @@ class Envelope:ISampleProvider {
     public Envelope(ISampleProvider input){source=input;}
     public WaveFormat WaveFormat{get{return source.WaveFormat;}}
     public void To(float value,float seconds){
-        step=1f/(WaveFormat.SampleRate*WaveFormat.Channels*seconds);target=value;
+        step=(float)(Math.Max(.0001,Math.Abs(value-System.Threading.Volatile.Read(ref gain)))/Math.Max(1,WaveFormat.SampleRate*WaveFormat.Channels*seconds));target=value;
     }
     public int Read(float[] b,int offset,int count){
         int n=source.Read(b,offset,count);
@@ -113,26 +116,33 @@ class Envelope:ISampleProvider {
     }
 }
 partial class Local {
-    internal bool Crossfade=true;
+    internal int FadeSeconds=10;
+    internal bool Crossfade {get{return FadeSeconds>0;} set{FadeSeconds=value?10:0;}}
+    AudioFileReader outgoing;
+    internal float FadeLength(double duration){return (float)Math.Min(FadeSeconds,Math.Max(0,duration*.45));}
     Envelope envelope,oldGain;
     Action cleanup;
     internal bool Overlapping{get{return cleanup!=null;}}
     bool pausing;
     int fadeToken;
-    internal void EndTail(){if(cleanup!=null)cleanup();cleanup=null;oldGain=null;}
+    internal void EndTail(){if(cleanup!=null)cleanup();cleanup=null;oldGain=null;outgoing=null;}
     void Overlap(){
         EndTail();
         var p=player;var r=reader;var ep=Endpoint;var temp=decoded;
+        outgoing=reader;
         oldGain=envelope;player=null;reader=null;Endpoint=null;decoded=null;
         cleanup=()=>{p.Dispose();r.Dispose();ep.Dispose();if(temp!=null)try{File.Delete(temp);}catch(IOException){}};
     }
     async void StartFade(){
         ++fadeToken;pausing=false;
         var previous=cleanup;
-        if(oldGain!=null)oldGain.To(0,10);
-        envelope.To(1,previous==null?.24f:10f);player.Play();
+        float remaining=outgoing==null?0:(float)Math.Max(0,(outgoing.TotalTime-outgoing.CurrentTime).TotalSeconds);
+        float seconds=Math.Min(remaining,FadeLength(Current.Duration));
+        if(previous!=null && seconds<.05f){EndTail();previous=null;}
+        if(oldGain!=null)oldGain.To(0,seconds);
+        envelope.To(1,previous==null?.24f:seconds);player.Play();
         if(previous!=null){
-            await Task.Delay(10100);
+            await Task.Delay((int)(seconds*1000)+100);
             if(cleanup==previous)EndTail();
         }
     }

@@ -11,8 +11,16 @@ partial class PanelView {
     int head;
     long lastRow;
     static readonly string[] hues={"41E4FF","41EAD0","80EF90","DEFA71","FFD465","FF964B","FF707A","FF60C2","BB88FF","738AFF"};
+    bool Visualizing {get{return s.ShowMode>0 && s.ShowMode<Verse && !s.Browsing && !s.Standby;}}
+    void VisualBand(double x,double y,double w,double h){
+        g.PushClip(new RectangleGeometry(R(x,y,w,h)));
+        g.PushTransform(new TranslateTransform(x,y));
+        DrawShow(s.ShowMode,w,h);
+        g.Pop();g.Pop();
+        Bind("Return to deck",x,y,w,h);
+    }
     void ShowScreen(){
-        int mode=s.ShowMode;
+
         var a=ScreenRect(s.Face);
         if(a.Width<1||a.Height<1)return;
         Hits.RemoveAll(b=>a.Contains(new Point(b.R.X+b.R.Width/2,b.R.Y+b.R.Height/2)));
@@ -21,8 +29,7 @@ partial class PanelView {
         Grad(a.X,a.Y,a.Width,a.Height,"101826","020509");
         g.PushTransform(new TranslateTransform(a.X,a.Y));
         double w=a.Width,h=a.Height;
-        if(mode==Verse)VerseDisplay(w,h);
-        else DrawShow(mode,w,h);
+        VerseDisplay(w,h);
         g.Pop();g.Pop();
     }
     void VerseDisplay(double w,double h){

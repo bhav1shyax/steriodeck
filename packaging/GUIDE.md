@@ -1,15 +1,14 @@
-# Steriodeck 0.10.0
+# Steriodeck 0.11.0
 
 A desktop stereo receiver by **bhav1sxhya**.
 
-## Steriodeck 0.10.0 for Windows
+## Steriodeck 0.11.0 for Windows
 
-- Play or pause with the green title-bar key on all 24 receivers. In deck-only mode use Space or the first item in the right-click menu.
-- Press **V** to cycle through 12 new visualizers, or choose one under **F7 → Visualizers**. Click the display or press Escape to return.
-- Press **L** for synchronized lyrics. Place a matching .lrc beside the track (Song.flac and Song.lrc), or use embedded timestamped lyrics or ID3 SYLT with millisecond timing. Adjust timing in **F7 → Settings → Lyrics offset**.
-- Enable **F7 → Settings → Online lyrics** to look up missing timed lyrics with LRCLIB. This shares title, artist and duration when available. No music file is sent. For YouTube Music and other Windows players, select the Windows source. Timing depends on the app publishing an accurate media session and a matching synced recording. Legacy Windows lacks this integration.
-- **F7 → Appearance** follows Windows or selects a light or dark menu. **Restore defaults** restarts the player and clears settings, favourites, EQ presets and remembered folder. Music files and browser data stay on disk.
-- Both simulated dashboards have new scalable icons and corrected artwork proportions. CarPlay has a Browser tile on page one. On modern Windows, WebView2 is required for browsing.
+- Press **F7 → Appearance** for five menu designs and six accents. Light and dark modes can follow Windows. Change the in-deck style and colour under Settings.
+- Choose **F7 → Settings → Crossfade** for 0 (off) to 30 seconds of local overlap. Short tracks and late skips use shorter fades. Decoder preparation can reduce overlap. **Economy mode** defaults to software rendering at up to 30 fps during playback to save graphics memory. Switch it off for hardware acceleration and up to 60 fps.
+- Decks fade in when Windows animations are enabled. Idle redraws slow down and the player caches lettering and VU scales. Startup skips the fixed splash delay.
+- Press **V** to change the analyzer inside the player. Dashboard effects appear in Now Playing. Press Escape to restore the original display.
+- Enable **F7 → Online lyrics** and press **L** with the Windows source selected. LRCLIB lookup now falls back to search and can match a unique timed recording by title and duration without an artist. Matching and sync depend on the source app.
 
 ### Downloads
 

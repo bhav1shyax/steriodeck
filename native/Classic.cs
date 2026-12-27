@@ -66,7 +66,23 @@ partial class PanelView
         }else DrawCells(line);
         g.Pop();g.Pop();g.Pop();
     }
+    readonly System.Collections.Generic.Dictionary<string,DrawingGroup> lettering=new System.Collections.Generic.Dictionary<string,DrawingGroup>();
     void DrawCells(string line)
+    {
+        string key=s.Face+"|"+led+"|"+dim+"|"+line;
+        DrawingGroup drawing;
+        if(!lettering.TryGetValue(key,out drawing)){
+            if(lettering.Count>=96)lettering.Clear();
+            drawing=new DrawingGroup();
+            var save=g;
+            try {using(var dc=drawing.Open()){g=dc;PaintCells(line);}}
+            finally {g=save;}
+            drawing.Freeze();
+            lettering[key]=drawing;
+        }
+        g.DrawDrawing(drawing);
+    }
+    void PaintCells(string line)
     {
         if (s.Face == 6 || s.Face == 11)
             Fluorescent(line);
@@ -125,15 +141,25 @@ partial class PanelView
         if (s.Face == 0)
         {
             if (body == null)
-                body = Program.Bitmap(Program.Asset("chassis"));
+                body = FaceImage(0);
             Classic();
         }
         else
             ReferenceFace();
     }
+    readonly System.Collections.Generic.Dictionary<Tuple<string,double>,Pen> strokes=new System.Collections.Generic.Dictionary<Tuple<string,double>,Pen>();
+    Pen Stroke(string color,double size){
+        var key=Tuple.Create(color,size);
+        Pen p;
+        if(strokes.TryGetValue(key,out p))return p;
+        p=new Pen(C(color),size);
+        p.Freeze();
+        if(strokes.Count<80)strokes.Add(key,p);
+        return p;
+    }
     void Line(double x, double y, double x2, double y2, string color, double pen = 2)
     {
-        g.DrawLine(new Pen(C(color), pen), new Point(x, y), new Point(x2, y2));
+        g.DrawLine(Stroke(color,pen), new Point(x, y), new Point(x2, y2));
     }
     void Dot(double x, double y, double r, string color)
     {
@@ -141,6 +167,7 @@ partial class PanelView
     }
     void Trace(double x, double y, double w, double h)
     {
+        if(Visualizing){VisualBand(x,y,w,h);return;}
         var a = s.FFT.Trace;
         var curve = new StreamGeometry();
         using (var c = curve.Open())

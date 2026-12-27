@@ -118,7 +118,7 @@ partial class PanelView{
     readonly System.Diagnostics.Stopwatch opening=new System.Diagnostics.Stopwatch();
     double swipe,parallax,travel;
     bool TouchScreen(Point p){
-        return s.ShowMode==0 && !s.Browsing && !s.Standby && (s.Face==1||s.Face==2||s.Face==11&&s.Scene!=0) && ScreenRect(s.Face).Contains(p);
+        return s.ShowMode!=Verse && !s.Browsing && !s.Standby && (s.Face==1||s.Face==2||s.Face==11&&s.Scene!=0) && ScreenRect(s.Face).Contains(p);
     }
     bool Swipe(Point p){
         if(!TouchScreen(anchor)||pressed==null || pressed.Name=="Seek" || pressed.Name=="Volume" || pressed.Name=="@Pan map")return false;

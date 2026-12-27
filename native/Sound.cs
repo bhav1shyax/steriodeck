@@ -576,7 +576,7 @@ partial class Local : IDisposable
         }
         catch
         {
-            Dispose();
+            EndTail();Dispose();
             throw;
         }
     }
@@ -589,7 +589,7 @@ partial class Local : IDisposable
             OpenOutput();
             Current.CanPlay = Current.CanSeek = true;
             Disc = true;
-            if (run) StartFade();
+            if (run) StartFade();else EndTail();
         }
         catch
         {
@@ -621,8 +621,10 @@ partial class Local : IDisposable
     }
     public void Seek(double fraction)
     {
-        if (reader != null)
+        if (reader != null){
+            if(Overlapping){EndTail();envelope.To(1,.12f);}
             reader.CurrentTime = TimeSpan.FromSeconds(Current.Duration * fraction);
+        }
     }
     public void Update()
     {
@@ -643,7 +645,7 @@ partial class Local : IDisposable
         }
         Current.Time = reader.CurrentTime.TotalSeconds;
         Current.Playing = !pausing && player.PlaybackState == PlaybackState.Playing;
-        if(Crossfade && Current.Playing && Current.Duration>20 && Current.Time>=Current.Duration-10 && !Preparing && Files.Count>1 && !Repeat)Load(NextIndex(),true);
+        if(Crossfade && Current.Playing && Current.Duration>1 && Current.Time>=Current.Duration-FadeLength(Current.Duration) && !Preparing && Files.Count>1 && !Repeat)Load(NextIndex(),true);
     }
     public void Dispose()
     {

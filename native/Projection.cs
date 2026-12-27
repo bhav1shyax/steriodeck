@@ -87,7 +87,7 @@ partial class PanelView
             Label("Music", 1224, 371, 35, 254, false, "6BCDFF");
             Bind("@Apps", 1170, 354, 209, 72);
             Label(SourceName(), 2000, 380, 22, 350, false, "CFCFD1");
-            Artwork(1954, 448, 373);
+            if(Visualizing)VisualBand(1954, 448,373,373);else Artwork(1954, 448, 373);
             Label(Title, 1182, 449, 46, 742, true);
             Label(Sub, 1182, 504, 32, 742, true, "D1CCCA");
             Transport(1223, 591, 657, 112);
@@ -117,7 +117,7 @@ partial class PanelView
             }
             Label("Now playing", 1172, 332, 30, 720);
             Label(SourceName(), 2070, 340, 22, 340, false, "CFCFD1");
-            Artwork(1144, 416, 334);
+            if(Visualizing)VisualBand(1144, 416,334,334);else Artwork(1144, 416, 334);
             Label(Title, 1535, 431, 46, 824);
             Label(Sub, 1535, 501, 34, 824, false, "E6D1C6");
             Progress(1536, 580, 809);

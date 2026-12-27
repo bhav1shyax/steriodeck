@@ -25,7 +25,7 @@ partial class PanelView
         Rect c = crops[id];
         if (loaded != id)
         {
-            surface = Program.Bitmap(Program.Asset("ref" + id));
+            surface = FaceImage(id);
             loaded = id;
         }
         double h = s.TopUnits - PhotoHeight(id), k = 1800 / c.Width;
@@ -137,9 +137,11 @@ partial class PanelView
         for (int j = 3; j < h - 3; j += 4)
             Box(x + 2, y + j, w - 4, .8, "11000000");
     }
-    void Needle(double x, double y, float peak, string channel)
+    static readonly int[] ticks = { -40, -20, -10, -5, 0, 3, 5 };
+    DrawingGroup scaleMarks;
+    void DialScale()
     {
-        double db = Math.Max(-40, 20 * Math.Log10(peak + .00001));
+        double x=0,y=0;
         for (int j = 0; j <= 48; j++)
         {
             double u = (j - 24) / 24.0;
@@ -151,10 +153,23 @@ partial class PanelView
                 Line(xx, yy + 9, xx + 6.4, y + 9 + 29 * (u + 1.0 / 24) * (u + 1.0 / 24), led, 5);
             }
         }
-        int[] ticks = { -40, -20, -10, -5, 0, 3, 5 };
         for (int j = 0; j < 7; j++)
             Pixels((ticks[j] > 0 ? "+" : "") + ticks[j], x - 164 + j * 50,
                    y - 36 + 29 * Math.Pow((j - 3) / 3.0, 2), 1.95, 3);
+    }
+    void Needle(double x, double y, float peak, string channel)
+    {
+        if(scaleMarks==null){
+            var outer=g;
+            scaleMarks=new DrawingGroup();
+            try{using(var dc=scaleMarks.Open()){g=dc;DialScale();}}
+            finally{g=outer;}
+            scaleMarks.Freeze();
+        }
+        g.PushTransform(new TranslateTransform(x,y));
+        g.DrawDrawing(scaleMarks);
+        g.Pop();
+        double db = Math.Max(-40, 20 * Math.Log10(peak + .00001));
         double t = -1;
         for (int i = 0; i < 6; i++)
             if (db >= ticks[i])
@@ -168,7 +183,8 @@ partial class PanelView
     {
         led = "7BD9FF";
         Glass(1416, 645, 882, 216);
-        if (s.Display == 0)
+        if(Visualizing)VisualBand(1446,658,818,93);
+        else if (s.Display == 0)
         {
             Needle(1633, 702, s.FFT.Left, "L");
             Needle(2072, 702, s.FFT.Right, "R");
@@ -256,7 +272,7 @@ partial class PanelView
         Readout(Title, 1935, 390, 2, 23);
         Pixels(Artist, 1935, 416, 2, 23);
         Pixels(Times, 1935, 442, 2, 23);
-        if (s.Display == 1)
+        if (Visualizing || s.Display == 1)
             Trace(1937, 468, 260, 65);
         else if (s.Display == 2)
             LR(1937, 472, 223);
@@ -389,7 +405,8 @@ partial class PanelView
                 "D6B440");
             Control("Preset", 936, 316 + i * 37, 150, 34, i);
         }
-        for (int i = 0; i < 40; i++)
+        if(Visualizing)VisualBand(1116,430,454,133);
+        else for (int i = 0; i < 40; i++)
         {
             double a = (i - 19.5) * .088;
             float level = s.FFT.Bars[i];

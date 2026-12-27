@@ -49,7 +49,7 @@ partial class PanelView
         dim = id == 12 ? "462B15" : "172E3C";
         if (loaded != id)
         {
-            surface = Program.Bitmap(Program.Asset("ref" + id));
+            surface = FaceImage(id);
             loaded = id;
         }
         var c = chassis[i];
@@ -132,7 +132,7 @@ partial class PanelView
     void TapeScreen()
     {
         Pixels(Time(s.Now.Time), 1740, 473, 5.9, 6);
-        if (s.Display == 2)
+        if (Visualizing || s.Display == 2)
             Trace(1970, 472, 357, 42);
         else if (s.Display == 1)
             Bars(1970, 472, 357, 42, 28, 6);
@@ -234,7 +234,7 @@ partial class PanelView
         Pixels(Artist, 1452, 420, 2.3, 32);
         for (int j = 0; j < 28; j++)
             Box(1403 + j * 20, 442, 15, 10, j < 28 * s.Level ? (j > 22 ? "FF7358" : led) : "284259", 1);
-        if (s.Display == 1)
+        if (Visualizing || s.Display == 1)
         {
             Trace(1402, 463, 548, 184);
             return;
@@ -348,7 +348,8 @@ partial class PanelView
                     Box(x + 2 + p * 12, 702 - Math.Sqrt(s.FFT.Peaks[f]) * 169, 6, 5, "D4FFFF");
             Text(hz[i], x - 6, 715, 15, "92BDD6", 45, true);
         }
-        if (s.Display == 1)
+        if(Visualizing){Box(1332,530,692,179,"091625");VisualBand(1333,531,689,169);}
+        else if (s.Display == 1)
             Trace(1333, 531, 689, 169);
         Bind("Display", 1260, 520, 840, 213);
         for (int j = 0; j < 5; j++)
@@ -430,7 +431,8 @@ partial class PanelView
             Bind("Preset", x, 12, 95, 27, i);
         }
         string[] freq = { "60", "160", "400", "1K", "2.5K", "6.3K", "16K" };
-        for (int j = 0; j < 14; j++)
+        if(Visualizing)VisualBand(265,49,618,150);
+        else for (int j = 0; j < 14; j++)
         {
             double x = 265 + 45 * j;
             int band = (int)Math.Round(j / 13.0 * 9);
@@ -451,7 +453,7 @@ partial class PanelView
             if (j % 2 == 0)
                 Text(freq[j / 2], x, 200, 17, led, 79, true);
         }
-        for (int i = 0; i < 10; i++)
+        if(!Visualizing)for (int i = 0; i < 10; i++)
             Bind("Gain", 265 + i * 62, 49, 62, 151, i);
         Pixels(s.Percent.ToString("000"), 901, 15, 6, 3);
         Text("VOLUME", 898, 66, 18, "FFC865", 118, true);

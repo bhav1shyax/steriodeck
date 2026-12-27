@@ -8,13 +8,26 @@ using System.Windows.Media.Imaging;
 using System.Threading.Tasks;
 partial class PanelView
 {
+    static BitmapSource FaceImage(int id){
+        var crop=id==0?new Rect(444,213,1800,670):id<10?crops[id]:chassis[id-10];
+        using(var stream=typeof(Program).Assembly.GetManifestResourceStream(id==0?"chassis":"ref"+id)){
+            var image=new BitmapImage();
+            image.BeginInit();
+            image.CacheOption=BitmapCacheOption.OnLoad;
+            if(id<16)image.SourceRect=new Int32Rect((int)crop.X,(int)crop.Y,(int)crop.Width,(int)crop.Height);
+            image.StreamSource=stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+    }
     internal async Task InitializeDisplay()
     {
         try{LoadFont();}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}
         int face = s.Face;
-        if (face >= 10)
+        if (face == 23)
             return;
-        var image = await Task.Run(() => Program.Bitmap(Program.Asset(face == 0 ? "chassis" : "ref" + face)));
+        var image = await Task.Run(() => FaceImage(face));
         if (face == 0)
             body = image;
         else

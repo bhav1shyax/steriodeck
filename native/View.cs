@@ -107,7 +107,7 @@ partial class PanelView : FrameworkElement
         Stylus.SetIsFlicksEnabled(this, false);
         Stylus.SetIsTapFeedbackEnabled(this, false);
         Stylus.SetIsTouchFeedbackEnabled(this, false);
-        logo = Program.Bitmap(Program.Asset("logo"));
+        logo = Program.Bitmap(Program.Asset("logo"),512);
         font = new Typeface("Segoe UI");
         WireInput();
     }
@@ -161,6 +161,12 @@ partial class PanelView : FrameworkElement
         };
     }
     readonly System.Diagnostics.Stopwatch transition = new System.Diagnostics.Stopwatch();
+    readonly System.Diagnostics.Stopwatch fade=new System.Diagnostics.Stopwatch();
+    internal bool Moving {get{return transition.IsRunning && transition.ElapsedMilliseconds<400 || fade.IsRunning && fade.ElapsedMilliseconds<300;}}
+    internal void DeckFade(){
+        Transition();
+        if(!s.Testing && !Splash && SystemParameters.ClientAreaAnimation)fade.Restart();
+    }
     public void Transition()
     {
         if (!s.Testing)
@@ -425,25 +431,43 @@ partial class PanelView : FrameworkElement
     {
         g.DrawRoundedRectangle(Gradient(a, b), null, R(x, y, w, h), radius, radius);
     }
+    readonly Dictionary<Tuple<string,Typeface,double,string,double,bool>,DrawingGroup> textRuns =
+        new Dictionary<Tuple<string,Typeface,double,string,double,bool>,DrawingGroup>();
     void Text(string val, double x, double y, double size, string color, double width = 0,
               bool center = false)
     {
         if (String.IsNullOrEmpty(val))
             return;
-        var ft = new FormattedText(val, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, size,
-                                   C(color), 1.0);
-        if (width > 0)
-        {
-            ft.MaxTextWidth = width;
-            ft.MaxLineCount = 1;
-            ft.Trimming = TextTrimming.CharacterEllipsis;
-            if (center)
-                ft.TextAlignment = TextAlignment.Center;
+        var key=Tuple.Create(val,font,size,color,width,center);
+        DrawingGroup run;
+        if(!textRuns.TryGetValue(key,out run)){
+            var ft = new FormattedText(val, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, font, size,
+                                       C(color), 1.0);
+            if (width > 0)
+            {
+                ft.MaxTextWidth = width;
+                ft.MaxLineCount = 1;
+                ft.Trimming = TextTrimming.CharacterEllipsis;
+                if (center)
+                    ft.TextAlignment = TextAlignment.Center;
+            }
+            run=new DrawingGroup();
+            using(var dc=run.Open())dc.DrawText(ft,new Point(0,0));
+            run.Freeze();
+            if(textRuns.Count>=96)textRuns.Clear();
+            textRuns[key]=run;
         }
-        g.DrawText(ft, new Point(x, y));
+        g.PushTransform(new TranslateTransform(x,y));
+        g.DrawDrawing(run);
+        g.Pop();
     }
     void ImagePart(BitmapSource source, Rect from, Rect to, double radius)
     {
+        if(source==body)from.Offset(-444,-213);
+        if(source==surface && source!=proj && loaded>0 && loaded<16){
+            var bounds=loaded<10?crops[loaded]:chassis[loaded-10];
+            from.Offset(-bounds.X,-bounds.Y);
+        }
         if(loaded>=16 && source==surface){var area=chassis[loaded-10];from.Offset(-area.X,-area.Y);}
         var b = new ImageBrush(source) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = from,
                                          Stretch = Stretch.Fill };
@@ -484,6 +508,7 @@ partial class PanelView : FrameworkElement
     }
     void Bars(double x, double y, double w, double h, int count, int rows)
     {
+        if(Visualizing){VisualBand(x,y,w,h);return;}
         var spectrum = s.FFT;
         for (int i = 0; i < count; i++)
         {
@@ -736,7 +761,10 @@ partial class PanelView : FrameworkElement
             }
             double opacity = transition.IsRunning ? Math.Min(1, transition.Elapsed.TotalSeconds / .19) : 1;
             g.PushOpacity(.82 + .18 * (1-Math.Pow(1-opacity,3)));
+            double fraction=fade.IsRunning?Math.Min(1,fade.Elapsed.TotalSeconds/.26):1;
+            if(fraction<1)g.PushOpacity(fraction*fraction*(3-2*fraction));
             DrawDeck();
+            if(fraction<1)g.Pop();
             g.Pop();
             if (s.Standby)
                 SleepGlass(s.Face);
@@ -746,7 +774,7 @@ partial class PanelView : FrameworkElement
                 Rack();
                 g.Pop();
             }
-            if(!s.Standby&&!s.Browsing&&s.ShowMode>0)ShowScreen();
+            if(!s.Standby&&!s.Browsing&&s.ShowMode==Verse)ShowScreen();
             if (!s.Standby && s.Browsing)
                 ConsoleDisplay();
             if(!s.HeaderHidden){Strip();QuickKeys();}

@@ -19,7 +19,7 @@ partial class PanelView {
         g.PushTransform(new MatrixTransform(k,0,0,k,-c.X*k,-c.Y*k));
         if(id==23)Cassette();
         else{
-            if(loaded!=id){surface=Program.Bitmap(Program.Asset("ref"+id));loaded=id;}
+            if(loaded!=id){surface=FaceImage(id);loaded=id;}
             Geometry frame=new RectangleGeometry(c,id==16?57:13,id==16?57:13);
             if(id==17){
                 frame=new RectangleGeometry(R(1597,378,853,912));
@@ -45,7 +45,7 @@ partial class PanelView {
             Pixels(Time(s.Now.Time),a.Right-28*u,y+u*9,u*.68,6);
             double h=a.Bottom-(y+u*15)-3;
             if(h>3){
-                if(s.Display==2)Trace(x,y+u*15,a.Right-x-8,h);
+                if(Visualizing||s.Display==2)Trace(x,y+u*15,a.Right-x-8,h);
                 else if(s.Display==1)Progress(x,y+u*15,a.Right-x-8);
                 else Bars(x,y+u*15,a.Right-x-8,h,24,6);
             }

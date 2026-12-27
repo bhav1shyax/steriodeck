@@ -69,7 +69,7 @@ partial class Shell
             String.Join(",", dsp.Delay),
             String.Join(",", new[] { dsp.Bass, dsp.Loud, dsp.HighPass, dsp.Surround }),
             String.Join(",", new[] { (int)Math.Round(dsp.Balance * 100), (int)Math.Round(dsp.Fader * 100),
-                                     (int)Math.Round(dsp.Width * 100) }),Widget.ToString(),HeaderHidden.ToString(),ShowMode.ToString(),Theme.ToString(),Online.ToString(),LyricShift.ToString()
+                                     (int)Math.Round(dsp.Width * 100) }),Widget.ToString(),HeaderHidden.ToString(),ShowMode.ToString(),Theme.ToString(),Online.ToString(),LyricShift.ToString(),MenuDesign.ToString(),Tint.ToString(),Economy.ToString()
         });
     }
     void RestorePreferences()
@@ -85,6 +85,7 @@ partial class Shell
                 Local.DecoderPath = p[3];
             if(p.Length>=11){bool.TryParse(p[9],out Widget);bool.TryParse(p[10],out HeaderHidden);if(Widget)Topmost=false;}
             if(p.Length>=15){ShowMode=Math.Abs(int.Parse(p[11])%14);Theme=Math.Abs(int.Parse(p[12])%3);Online=p[13]=="True";LyricShift=int.Parse(p[14])%101;}
+            if(p.Length>=18){MenuDesign=Math.Abs(int.Parse(p[15])%Designs.Length);Tint=Math.Abs(int.Parse(p[16])%Inks.Length);Economy=p[17]=="True";}
             int id = int.Parse(p[0]);
             Chime = bool.Parse(p[1]);
             Display = Math.Max(0, Math.Min(2, int.Parse(p[2])));
@@ -434,7 +435,10 @@ partial class Shell
             Add(()=>"Restore defaults…",RestoreDefaults);
             Add(()=> "Key sounds "+On(KeysOn),()=>KeysOn=!KeysOn);
             Add(()=> "Exit sound "+On(ExitOn),()=>ExitOn=!ExitOn);
-            Add(()=> "10s crossfade "+On(Local.Crossfade),()=>Local.Crossfade=!Local.Crossfade);
+            Tune(()=>"Crossfade "+(Local.Crossfade?Local.FadeSeconds+" s":"Off"),dlt=>Local.FadeSeconds=Math.Max(0,Math.Min(30,Local.FadeSeconds+dlt)));
+            Add(()=>"Economy mode "+On(Economy),()=>Economy=!Economy);
+            Add(()=>"Style "+Designs[MenuDesign],()=>MenuDesign=(MenuDesign+1)%Designs.Length);
+            Add(()=>"Accent "+Inks[Tint],()=>Tint=(Tint+1)%Inks.Length);
             Add(()=> "Custom wallpaper",PickWallpaper);
             Add(()=> "Reset wallpaper",()=>panel.SetPaper(""));
             Add(()=> "Desktop widget "+On(Widget),ToggleWidget);
@@ -519,7 +523,13 @@ partial class PanelView
     {
         Rect a = ScreenRect(s.Face);
         Hits.RemoveAll(hit => a.IntersectsWith(hit.R) && hit.Name != "Knob");
-        Glass(a.X, a.Y, a.Width, a.Height, "101F2F");
+        int design=s.MenuDesign;
+        led=s.MenuInk;
+        double rounding=new[]{6,0,18,2,9}[design];
+        Grad(a.X,a.Y,a.Width,a.Height,new[]{"253748","092520","382541","333C47","29251C"}[design],"0B1019",rounding);
+        if(design==1)for(double row=a.Y;row<a.Bottom;row+=5)Box(a.X,row,a.Width,1,"24000000");
+        if(design==3)Box(a.X,a.Y,a.Width*.015,a.Height,led);
+        if(design==4)Box(a.X+2,a.Y+2,a.Width-4,a.Height-4,null,rounding,led);
         double x = a.X, y = a.Y, w = a.Width, h = a.Height;
         string status = s.IsLocal ? "LOCAL" : s.Loop.Routing ? "EQ LIVE" : "MONITOR";
         var item = s.Options[s.CursorRow];
@@ -530,9 +540,9 @@ partial class PanelView
         for (int i = 0; i < 4; i++)
         {
             double left = x + i * step;
-            Box(left + 3, y + h * .69, step - 6, h * .28, i == 2 ? "25465A" : "121F2B", 6);
+            Box(left + 3, y + h * .69, step - 6, h * .28, i == 2 ? led : "121F2B", rounding);
             Text(new[] { "BACK", "-", "OK", "+" }[i], left, y + h * .69, Math.Min(h * .21, w * .055),
-                 i == 2 ? "FFFFFF" : led, step, true);
+                 i == 2 ? "101520" : led, step, true);
             Bind("Panel", left, y + h * .65, step, h * .35, i);
         }
         Box(x, y + h * .625, w * (s.CursorRow + 1) / s.Options.Count, 2, led);

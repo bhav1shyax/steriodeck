@@ -13,7 +13,7 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 [assembly:AssemblyTitle("Steriodeck")]
 [assembly:AssemblyProduct("Steriodeck")]
-[assembly:AssemblyVersion("0.10.0.0")]
+[assembly:AssemblyVersion("0.11.0.0")]
 
 static class Program
 {
@@ -81,6 +81,7 @@ static class Program
         bool first;
         using(var signal=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,test?null:@"Local\Steriodeck.Activate",out first)){
         if(!test&&!first){signal.Set();return 0;}
+        if(!test)RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
         var app = new Application();
         var shell = new Shell(args.Contains("--verify"));
         var wait=System.Threading.ThreadPool.RegisterWaitForSingleObject(signal,(o,t)=>shell.Dispatcher.BeginInvoke(new Action(shell.Restore)),null,-1,false);
@@ -267,19 +268,20 @@ partial class Shell : Window
                 if (closed)
                     return;
             }
-            var minimum=Task.Delay(Testing?0:950);
+
             await Dispatcher.Yield(DispatcherPriority.Background);
             Local.Notify = Note;
             RestorePreferences();
             LoadBank();
             LoadDevices();
-            await RestoreSession();
+            var restoring=RestoreSession();
             await panel.InitializeDisplay();
+            await restoring;
             if (closed)
                 return;
             RefreshAudio();
             ReadMaster(false);
-            await minimum;
+
             panel.Splash = false;
             panel.Transition();
             LowerWidget();
@@ -334,13 +336,23 @@ partial class Shell : Window
             busy = false;
         }
     }
-    double lastRender = -1;
+    double lastRender = -1, lastIdle=-1;
+    bool economy=true;
+    internal bool Economy {
+        get {return economy;}
+        set {
+            economy=value;
+            if(!Testing)RenderOptions.ProcessRenderMode=value?System.Windows.Interop.RenderMode.SoftwareOnly:System.Windows.Interop.RenderMode.Default;
+        }
+    }
     void Tick(object sender, EventArgs args)
     {
         double time = ((RenderingEventArgs)args).RenderingTime.TotalSeconds;
+        bool idle=!Now.Playing && FFT.Left<.001 && FFT.Right<.001 && !panel.IsMouseOver && !Browsing && !panel.Moving && !panel.Splash && !ShowingVolume;
+        double interval=idle ? 1.0/10 : Economy && !panel.Moving ? 1.0/30 : 1.0/60;
         if (time + .001 < lastRender)
             return;
-        lastRender = lastRender < 0 || time - lastRender > .1 ? time + 1.0 / 60 : lastRender + 1.0 / 60;
+        lastRender = lastRender < 0 || time - lastRender > .1 ? time + interval : lastRender + interval;
         if (panel.Splash)
         {
             panel.InvalidateVisual();
@@ -357,6 +369,9 @@ partial class Shell : Window
         }
         if (!IsVisible || WindowState==WindowState.Minimized)
             return;
+        if(idle && time-lastIdle<.5 && !Local.Preparing && ShowMode==0 && MessageUntil<DateTime.Now &&
+           !FlipOpen && !Expanded && Face==6 && Now.Title.Length<42 && Now.Artist.Length<40)return;
+        lastIdle=time;
         SyncMedia();
         SyncWords();
         panel.FrameMotion();
@@ -373,7 +388,7 @@ partial class Shell : Window
     {
         ClosePanel();
         Standby = false;
-        panel.Transition();
+        panel.DeckFade();
         Skin = n;
         FocusIndex = -1;
         if (n == 2 && Scene == 0)

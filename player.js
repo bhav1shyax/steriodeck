@@ -1,4 +1,21 @@
 const $=id=>document.getElementById(id)
+const accents = [ ['Ice',206], ['Mint',159], ['Amber',35], ['Lilac',265], ['Rose',340], ['Lime',90] ]
+let accentIndex=0, displayTint, waveHue
+function applyAccent(index) {
+  accentIndex=index
+  const [name,hue]=accents[index]
+  document.documentElement.style.setProperty('--hue',hue+'deg')
+  displayTint='hsl('+hue+' 100% 73%)'
+  waveHue=hue
+  $('accent').title='Accent · '+name+' (click to change)'
+  $('accent').setAttribute('aria-label','Change site accent, currently '+name)
+}
+try {accentIndex=Number(localStorage.getItem('stereo.hue'))} catch {}
+applyAccent(Number.isInteger(accentIndex)&&accents[accentIndex]?accentIndex:0)
+$('accent').onclick=()=>{
+  applyAccent((accentIndex+1)%accents.length)
+  try {localStorage.setItem('stereo.hue',accentIndex)} catch {}
+}
 const tracks=['Midnight Drive','Coastline','Afterglow']
 let channels=[]; const rmsData=new Float32Array(1024)
 let track=0,volume=45,muted=false,mode=0,playing=false,ctx,gain,analyser,source,local,offset=0,start=0,notice='',until=0,loop=true
@@ -43,7 +60,7 @@ function level(n,show=true){
 }
 function mute(){muted=!muted;level(volume)}
 function render(){
- $('play').textContent=playing?'Ⅱ　Pause demo':'▶　Play live demo'
+ $('play').textContent=playing?'Ⅱ　Pause stereo':'▶　Play stereo'
  $('song').textContent=tracks[track]+(playing?'  Ⅱ':'  ▶')
 }
 function position(){return playing?(ctx.currentTime-start)%source.buffer.duration:offset}
@@ -100,14 +117,14 @@ function vu(x,amp){
  for(let i=0;i<=40;i++){
   let a=(i-20)*.018
   const px=r=>x+Math.sin(a)*r,py=r=>410-Math.cos(a)*r
-  const color=i>34?'#ffae51':'#62ccff'
+  const color=i>34?'#ffae51':displayTint
   line(lcd,px(355),py(355),px(361),py(361),color,5)
   line(lcd,px(366),py(366),px(i%5?372:381),py(i%5?372:381),color)
  }
- lcd.fillStyle='#86dfff';lcd.textAlign='center';lcd.font='17px monospace'
+ lcd.fillStyle=displayTint;lcd.textAlign='center';lcd.font='17px monospace'
  lcd.fillText('-40  -20  -10  -5   0   +5',x,25);lcd.fillText('VU',x,85)
  const a=(amp-.52)*.78
- line(lcd,x+Math.sin(a)*319,410-Math.cos(a)*319,x+Math.sin(a)*377,410-Math.cos(a)*377,'#aaf6ff',5)
+ line(lcd,x+Math.sin(a)*319,410-Math.cos(a)*319,x+Math.sin(a)*377,410-Math.cos(a)*377,displayTint,5)
 }
 function meter(i){
  if(!playing)return 0
@@ -130,7 +147,7 @@ function frame(now){
  for(let i=0;i<w;i+=6){
   let x=i/w,amp=(.49+.22*Math.sin(43*x+t)+.2*Math.sin(74*x-t*1.3)+.08*Math.cos(231*x+t))*140*(.78+energy(i%55))
   for(let j=0;j<amp;j+=5){
-   wave.fillStyle='rgba(52,151,255,'+((1-j/amp)*.85)+')'
+   wave.fillStyle='hsla('+waveHue+',92%,60%,'+((1-j/amp)*.85)+')'
    wave.fillRect(i,200+j,3,3);wave.fillRect(i,200-j,3,3)
   }
  }
@@ -138,18 +155,18 @@ function frame(now){
  lcd.fillStyle='#030d18';lcd.fillRect(0,0,720,178)
  for(let i=0;i<42;i++){
   const a=energy(i*2)
-  bars.fillStyle='#56baff';bars.fillRect(i*9.6,110-a*100,6,a*100)
-  if(mode===1){lcd.fillStyle='#6cd9ff';lcd.fillRect(19+i*16,90-a*84,12,3+a*84)}
+  bars.fillStyle=displayTint;bars.fillRect(i*9.6,110-a*100,6,a*100)
+  if(mode===1){lcd.fillStyle=displayTint;lcd.fillRect(19+i*16,90-a*84,12,3+a*84)}
  }
  if(!mode){vu(178,meter(0));vu(538,meter(1))}
  if(mode===2){
   let y=50
   for(let i=0;i<680;i++){
    const next=playing?50+(signal[i]-128)*.32:50+20*Math.sin(i*.11+t)*Math.sin(i*.03)
-   line(lcd,20+i,y,21+i,next,'#67deff');y=next
+   line(lcd,20+i,y,21+i,next,displayTint);y=next
   }
  }
- lcd.fillStyle='#70dfff';lcd.textAlign='left';lcd.font='bold 23px monospace'
+ lcd.fillStyle=displayTint;lcd.textAlign='left';lcd.font='bold 23px monospace'
  lcd.fillText((now<until?notice:playing?'PLAY  /  '+modes[mode]:'DEMO  /  '+modes[mode]).toUpperCase(),20,116,680)
  lcd.fillText(tracks[track].toUpperCase().slice(0,46),20,142,680)
  const sec=Math.floor(position())
