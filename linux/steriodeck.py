@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import Qt, QRectF, QPointF, QTimer, QSettings
-from PySide6.QtGui import QColor, QPainter, QFont, QPixmap, QCursor, QIcon, QFontDatabase, QImage, QPen
+from PySide6.QtGui import QColor, QPainter, QFont, QPixmap, QCursor, QIcon, QFontDatabase, QImage, QPen, QLinearGradient, QPolygonF
 from PySide6.QtWidgets import QApplication, QWidget, QMenu, QFileDialog, QMessageBox
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
@@ -27,7 +27,10 @@ HZ = [32,63,125,250,500,1000,2000,4000,8000,16000]
 CURVES = {'Flat':[0]*10,'Rock':[4,4,2,0,-2,-1,1,3,4,3],'Pop':[-1,0,1,2,3,4,3,1,0,-1],
           'Bass':[6,7,5,2,0,0,0,0,0,0],'Club':[5,5,3,0,-1,-2,1,3,5,5],'Voice':[-4,-3,-2,0,3,4,3,1,-2,-3]}
 ALIGN = Qt.AlignmentFlag.AlignCenter
-VIEWS = ['Spectrum','Mirror','Levels','Peak Hold','Split Stereo','Dot Matrix','VU Meters','LED Meters','Waveform','Constant Q']
+VIEWS = ['Spectrum','Mirror','Levels','Peak Hold','Split Stereo','Dot Matrix','VU Meters','LED Meters','Waveform','Constant Q',
+         'Prism Columns','Solar Halo','Fan Needles','Pulse Tunnel','Waterfall','Ribbon Wave']
+HUES = ['41e4ff','41ead0','80ef90','defa71','ffd465','ff964b','ff707a','ff60c2','bb88ff','738aff']
+ZONES = [QColor('#3ddc6a'),QColor('#ffe14a'),QColor('#ff5a4a')]
 GRAPHS = {'Waveform':'showwaves=s={w}x{h}:mode=cline:rate=30:colors=white:scale=sqrt',
           'Constant Q':'showcqt=s={w}x{h}:fps=30:axis=0:sono_h=0:count=2'}
 
@@ -248,6 +251,7 @@ class Receiver(QWidget):
         self.setWindowFlag(Qt.WindowType.WindowStaysOnBottomHint,self.widget)
         self.hidden=self.settings.value('bar',False,type=bool)
         self.volume=self.settings.value('volume',40,type=int)
+        self.levels=self.settings.value('levels',True,type=bool)
         self.muted=self.paused=self.repeat=self.shuffle=False
         self.queue=[]
         self.index=self.view=0
@@ -267,6 +271,9 @@ class Receiver(QWidget):
         self.level=self.meter.copy()
         self.held=self.meter.copy()
         self.heldAge=self.meter.copy()
+        self.trace=np.zeros(192)             # the latest stretch of waveform, for the ribbon
+        self.history=np.zeros((18,32))       # recent spectra, newest first, for the waterfall
+        self.ticks=0
         self.bins=np.geomspace(1,1024,33).astype(int)
         self.eq=[0]*10
         self.effects=set()
@@ -297,6 +304,9 @@ class Receiver(QWidget):
         self.tint=QColor({12:'#ffab45',9:'#64ffa1',3:'#ff6868',5:'#67aaff',8:'#99ffde'}.get(self.face,'#90eaff'))
         dark=(6,19,32)
         self.shades=[QColor(*[round(a+(b-a)*i/255) for a,b in zip(dark,self.tint.getRgb()[:3])]).rgb() for i in range(256)]
+        # The same ramp through green, yellow and red, for displays that show strength as colour.
+        stops=[(0,dark),(110,ZONES[0].getRgb()[:3]),(190,ZONES[1].getRgb()[:3]),(255,ZONES[2].getRgb()[:3])]
+        self.heat=[QColor(*[round(float(np.interp(i,[x for x,_ in stops],[c[k] for _,c in stops]))) for k in range(3)]).rgb() for i in range(256)]
         self.layoutDeck(self.width())
         self.flash(name)
 
@@ -306,6 +316,16 @@ class Receiver(QWidget):
         w=min(max(420,width),area.width(),int((area.height()-self.top-16)*1800/self.heightUnits))
         self.resize(w,round(self.heightUnits*w/1800)+self.top)
         self.update()
+
+    def zone(self,part):
+        """Colour for a point part of the way up a meter: green, then yellow, then red, or the deck's own colour."""
+        if not self.levels:return self.tint
+        return ZONES[0] if part<.6 else ZONES[1] if part<.8 else ZONES[2]
+
+    def recolour(self):
+        self.levels=not self.levels
+        self.settings.setValue('levels',self.levels)
+        self.flash('Level colours '+('on' if self.levels else 'off'))
 
     def flash(self,text):
         self.message=text
@@ -460,6 +480,8 @@ class Receiver(QWidget):
                     self.target=np.clip((20*np.log10(np.maximum(1e-6,np.maximum.reduceat(spec,self.bins[:-1],axis=0)))+66)/60,0,1).T
                     loud=np.sqrt(np.mean(frames.astype(float)**2,axis=0))/32768
                     self.level=np.clip((20*np.log10(np.maximum(1e-6,loud))+45)/45,0,1)
+                    mono=frames[:768].mean(1)/32768
+                    self.trace=np.interp(np.linspace(0,len(mono)-1,192),np.arange(len(mono)),mono)
             written=self.io.write(self.pending[:self.sink.bytesFree()])
             if written<=0:return
             self.pending=self.pending[written:]
@@ -484,8 +506,13 @@ class Receiver(QWidget):
         if not self.stream or self.paused:
             self.target.fill(0)
             self.level.fill(0)
+            self.trace*=.8
         self.bands+=(self.target-self.bands)*.28
         self.meter+=(self.level-self.meter)*.32
+        self.ticks+=1
+        if self.ticks%3==0:
+            self.history=np.roll(self.history,1,axis=0)
+            self.history[0]=self.bands.max(0)
         # A peak holds for about half a second, then falls.
         for now,top,age in ((self.bands,self.peaks,self.age),(self.meter,self.held,self.heldAge)):
             rise=now>=top
@@ -572,6 +599,8 @@ class Receiver(QWidget):
         views=menu.addMenu('Visualization')
         for i,name in enumerate(VIEWS):
             views.addAction(('✓ ' if i==self.view else '')+name,lambda checked=False,i=i:self.switch(i))
+        views.addSeparator()
+        views.addAction(('✓ ' if self.levels else '')+'Level colours',self.recolour)
         skins=menu.addMenu('Decks')
         for i,face in enumerate(FACES):skins.addAction(face[0],lambda i=i:self.choose(i))
         sound=menu.addMenu('Equalizer')
@@ -625,7 +654,8 @@ class Receiver(QWidget):
         actions={keys.Key_F1:self.folder,keys.Key_F7:self.menu,keys.Key_F8:lambda:self.choose(self.face+1),
                  keys.Key_F9:self.bar,keys.Key_Space:self.play,keys.Key_Right:lambda:self.skip(1),
                  keys.Key_Left:lambda:self.skip(-1),keys.Key_Up:lambda:self.adjust(4),
-                 keys.Key_Down:lambda:self.adjust(-4),keys.Key_M:lambda:self.fire('Mute')}
+                 keys.Key_Down:lambda:self.adjust(-4),keys.Key_M:lambda:self.fire('Mute'),
+                 keys.Key_V:lambda:self.switch(self.view+1)}
         if e.key() in actions:actions[e.key()]()
 
     def wheelEvent(self,e):
@@ -774,6 +804,8 @@ class Receiver(QWidget):
         view=VIEWS[self.view]
         panel=QRectF(start,top,bw*31.8,bh*.98)
         dim,hot,back,pale,gold=QColor('#182632'),QColor('#ff5a4a'),QColor('#061320'),QColor('#f4fbff'),QColor('#ffe14a')
+        if self.levels:gold=pale       # a yellow cap would vanish among yellow segments
+        heat=self.heat if self.levels else self.shades
         if view in GRAPHS:
             # FFmpeg draws these. Ask for frames near the panel's size on screen and tint them to the deck.
             ratio=self.width()/1800*self.devicePixelRatioF()
@@ -783,7 +815,7 @@ class Receiver(QWidget):
             p.fillRect(panel,back)
             if frame:
                 image=QImage(frame,scope.width,scope.height,scope.width,QImage.Format.Format_Indexed8)
-                image.setColorTable(self.shades)
+                image.setColorTable(heat if view=='Constant Q' else self.shades)
                 p.drawImage(panel,image)
         elif view=='VU Meters':
             for k,name in enumerate('LR'):
@@ -800,7 +832,7 @@ class Receiver(QWidget):
                 def along(turn,scale):
                     return pivot+QPointF(math.sin(turn),-math.cos(turn))*length*scale
                 for n in range(11):
-                    p.setPen(QPen(hot if n>7 else self.tint,box.height()*.025))
+                    p.setPen(QPen(hot if n>7 else self.zone(n/10),box.height()*.025))
                     p.drawLine(along(swing*(n/5-1),1-.12*box.height()/length),along(swing*(n/5-1),1))
                 p.setPen(self.tint)
                 text(box.x(),box.y()+box.height()*.04,box.width()*.14,box.height()*.3,name)
@@ -816,7 +848,54 @@ class Receiver(QWidget):
                 peak=min(count-1,int(self.held[k]*count)) if self.held[k]>.03 else -1
                 for j in range(count):
                     lit=j<self.meter[k]*count
-                    p.fillRect(QRectF(panel.x()+label+j*seg,y+row*.15,seg*.75,row*.6),gold if j==peak else (hot if j>=count-4 else self.tint) if lit else dim)
+                    p.fillRect(QRectF(panel.x()+label+j*seg,y+row*.15,seg*.75,row*.6),gold if j==peak else (hot if j>=count-4 else self.zone(j/count)) if lit else dim)
+        elif view in ('Prism Columns','Solar Halo','Fan Needles','Pulse Tunnel','Waterfall','Ribbon Wave'):
+            # These follow the Windows edition's light show, drawn in the deck's colour.
+            p.save()
+            p.setClipRect(panel,Qt.ClipOperation.IntersectClip)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.fillRect(panel,back)
+            cols=self.bands.max(0)
+            pw,ph=panel.width(),panel.height()
+            centre=panel.center()
+            if view=='Prism Columns':
+                for i,v in enumerate(cols):
+                    bar=QRectF(panel.x()+i*pw/32,panel.bottom()-ph*v,pw/32*.78,ph*v)
+                    fade=QLinearGradient(bar.topLeft(),bar.bottomLeft())
+                    fade.setColorAt(0,QColor('#'+HUES[i*10//32]))
+                    fade.setColorAt(1,QColor('#193d77'))
+                    p.fillRect(bar,fade)
+            elif view=='Waterfall':
+                for y,row in enumerate(self.history):
+                    for i,v in enumerate(row):
+                        if v>.02:p.fillRect(QRectF(panel.x()+i*pw/32,panel.y()+y*ph/18,pw/33,ph/19),QColor(heat[int(v*255)]))
+            elif view=='Ribbon Wave':
+                for j in range(3):
+                    tone=QColor(self.tint)
+                    tone.setAlphaF(1-j*.33)
+                    p.setPen(QPen(tone,max(1.5,ph*.03)))
+                    wave=np.tanh(self.trace[6*j:6*j+180]*4)*ph*.46*(1-j*.21)
+                    p.drawPolyline(QPolygonF([QPointF(panel.x()+i*pw/179,centre.y()-v) for i,v in enumerate(wave)]))
+            elif view=='Pulse Tunnel':
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                for i in range(0,32,3):
+                    grow=(i+cols[i]*3)/35
+                    p.setPen(QPen(self.zone(cols[i]),ph*(.012+cols[i]*.05)))
+                    p.drawEllipse(centre,pw/2*grow,ph/2*grow)
+            else:
+                # The halo is a ring around the centre; the fan opens upward from the bottom edge.
+                halo=view=='Solar Halo'
+                tall=ph*(.46 if halo else .94)
+                wide=min(pw*.47,tall*4) if halo else pw*.48
+                base=centre if halo else QPointF(centre.x(),panel.bottom())
+                for i,v in enumerate(cols):
+                    p.setPen(QPen(self.zone(v),max(2,ph*.022),Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap))
+                    turn=i*math.pi/16 if halo else math.pi*(1+i/31)
+                    ray=QPointF(math.cos(turn)*wide,math.sin(turn)*tall)
+                    inner,outer=(.44,.44+.55*v) if halo else (0,v)
+                    p.drawLine(base+ray*inner,base+ray*outer)
+            p.restore()
+            p.setPen(self.tint)
         elif view=='Dot Matrix':
             rows=7
             high=panel.height()/rows
@@ -826,7 +905,7 @@ class Receiver(QWidget):
             p.setPen(Qt.PenStyle.NoPen)
             for i,v in enumerate(cols):
                 for j in range(rows):
-                    p.setBrush(self.tint if j<v*rows else dim)
+                    p.setBrush(self.zone(j/rows) if j<v*rows else dim)
                     p.drawRoundedRect(QRectF(panel.x()+i*wide+wide*.11,panel.y()+(rows-1-j)*high+high*.11,wide*.78,high*.78),high*.18,high*.18)
             p.setPen(self.tint)
         else:
@@ -839,7 +918,7 @@ class Receiver(QWidget):
             for i,v in enumerate(cols):
                 cap=min(11,int(caps[i]*12)) if caps[i]>.05 else -1
                 for j in range(12):
-                    p.fillRect(QRectF(start+i*bw,top+bh*(11-j)/12,bw*.8,bh*.78/12),gold if j==cap else self.tint if j<v*12 else dim)
+                    p.fillRect(QRectF(start+i*bw,top+bh*(11-j)/12,bw*.8,bh*.78/12),gold if j==cap else self.zone(j/12) if j<v*12 else dim)
         if not large:text(0,h*.71,area,h*.14,'<<     PLAY / PAUSE     >>')
         p.fillRect(QRectF(w*.04,h*.95,w*.92,h*.02),QColor('#1a3548'))
         if self.stream and self.stream.duration:
